@@ -1,0 +1,55 @@
+"""Therapeutic substitution groups: medicines a prescriber or pharmacist would commonly switch between
+when one is unavailable. Used to build the substitute network (the 'domino' graph).
+Grouping follows standard pharmacological classes (WHO ATC level 4 style), restricted to medicines
+that appear in the TGA shortage data. A medicine in no group still links to other brands of itself."""
+
+CLASSES = {
+    "Statins": ["atorvastatin", "rosuvastatin", "simvastatin", "pravastatin", "fluvastatin"],
+    "Statin + ezetimibe": ["ezetimibe + rosuvastatin", "ezetimibe + simvastatin", "atorvastatin + ezetimibe", "ezetimibe"],
+    "Angiotensin receptor blockers": ["irbesartan", "candesartan", "telmisartan", "olmesartan", "valsartan", "losartan"],
+    "ARB + diuretic": ["hydrochlorothiazide + irbesartan", "candesartan + hydrochlorothiazide", "hydrochlorothiazide + olmesartan",
+                       "hydrochlorothiazide + telmisartan", "hydrochlorothiazide + valsartan", "hydrochlorothiazide + losartan"],
+    "ARB + calcium channel blocker": ["amlodipine + olmesartan", "amlodipine + telmisartan", "amlodipine + valsartan",
+                                      "amlodipine + hydrochlorothiazide + olmesartan", "amlodipine + hydrochlorothiazide + valsartan"],
+    "ACE inhibitors": ["ramipril", "perindopril", "enalapril", "lisinopril", "trandolapril", "quinapril", "fosinopril", "captopril"],
+    "Calcium channel blockers": ["amlodipine", "lercanidipine", "nifedipine", "felodipine"],
+    "Beta blockers": ["metoprolol", "nebivolol", "bisoprolol", "carvedilol", "atenolol", "propranolol"],
+    "Proton pump inhibitors": ["pantoprazole", "esomeprazole", "omeprazole", "lansoprazole", "rabeprazole"],
+    "H2 blockers": ["nizatidine", "ranitidine", "famotidine"],
+    "SSRI antidepressants": ["sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine", "fluvoxamine"],
+    "SNRI antidepressants": ["venlafaxine", "desvenlafaxine", "duloxetine"],
+    "Tricyclic antidepressants": ["nortriptyline", "amitriptyline", "dosulepin", "doxepin", "clomipramine"],
+    "Antipsychotics": ["olanzapine", "quetiapine", "risperidone", "aripiprazole", "amisulpride", "ziprasidone", "lurasidone", "paliperidone"],
+    "Gabapentinoids": ["pregabalin", "gabapentin"],
+    "ADHD medicines": ["methylphenidate", "lisdexamfetamine", "dexamfetamine", "atomoxetine"],
+    "Triptans (migraine)": ["sumatriptan", "rizatriptan", "eletriptan", "zolmitriptan", "naratriptan"],
+    "PDE5 inhibitors": ["sildenafil", "tadalafil"],
+    "Anti-inflammatories (NSAIDs)": ["celecoxib", "meloxicam", "naproxen", "diclofenac", "piroxicam", "ibuprofen", "indometacin"],
+    "Strong opioids": ["fentanyl", "morphine", "oxycodone", "hydromorphone", "buprenorphine", "tapentadol"],
+    "Penicillins": ["amoxicillin", "amoxicillin + clavulanate", "phenoxymethylpenicillin", "flucloxacillin", "dicloxacillin"],
+    "Oral cephalosporins": ["cefalexin", "cefaclor", "cefuroxime"],
+    "Macrolide antibiotics": ["azithromycin", "roxithromycin", "clarithromycin", "erythromycin"],
+    "Herpes antivirals": ["aciclovir", "valaciclovir", "famciclovir"],
+    "Local anaesthetics": ["ropivacaine", "bupivacaine", "lidocaine", "levobupivacaine"],
+    "Benzodiazepines": ["diazepam", "alprazolam", "lorazepam", "oxazepam", "temazepam", "clonazepam"],
+    "Dopamine agonists": ["pramipexole", "ropinirole", "rotigotine"],
+    "Levodopa combinations": ["carbidopa + levodopa", "carbidopa + entacapone + levodopa", "benserazide + levodopa"],
+    "Neuromuscular blockers": ["cisatracurium", "atracurium", "rocuronium", "vecuronium"],
+    "Hormone replacement": ["estradiol", "estradiol + norethisterone", "estradiol + dydrogesterone"],
+    "Oral contraceptives": ["ethinylestradiol + levonorgestrel", "ethinylestradiol + norethisterone", "drospirenone + ethinylestradiol",
+                            "cyproterone + ethinylestradiol", "norethisterone"],
+    "Antiemetics": ["ondansetron", "metoclopramide", "prochlorperazine", "domperidone"],
+    "Bisphosphonates": ["alendronate", "alendronate + colecalciferol", "risedronate", "zoledronic acid", "pamidronate"],
+    "Azole antifungals": ["fluconazole", "voriconazole", "itraconazole", "posaconazole"],
+    "Sulfonylureas": ["glimepiride", "gliclazide", "glipizide", "glibenclamide"],
+    "Platinum chemotherapy": ["cisplatin", "carboplatin", "oxaliplatin"],
+    "Aromatase inhibitors": ["letrozole", "anastrozole", "exemestane"],
+    "Iodinated contrast": ["iopromide", "ioversol", "iohexol", "iopamidol", "iodixanol"],
+    "Dementia medicines": ["donepezil", "galantamine", "rivastigmine"],
+    "Heparins": ["enoxaparin", "heparin", "dalteparin"],
+    "Corticosteroids": ["methylprednisolone", "hydrocortisone", "dexamethasone", "prednisolone", "betamethasone", "prednisone"],
+    "Gliptins (diabetes)": ["sitagliptin", "linagliptin", "saxagliptin", "vildagliptin", "alogliptin"],
+}
+# Epilepsy medicines are deliberately NOT grouped: switching between them is not routine substitution.
+
+MOLECULE_CLASS = {m: c for c, ms in CLASSES.items() for m in ms}
