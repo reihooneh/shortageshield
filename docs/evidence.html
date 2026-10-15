@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evidence · ShortageShield</title>
+<meta name="description" content="How well ShortageShield's predictions held up on 2024–2026 shortages, and what the data says about spread and duration.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/* Layout concept: a pharmacy dispensary at night. Foil-blister motifs, availability labels as
+   the semantic system, one lilac-blue "foil" accent; data set in mono like an ARTG listing. */
+:root {
+  --bg: #0d1117;
+  --bg-2: #121823;
+  --panel: #161e2b;
+  --panel-2: #1c2636;
+  --line: #273347;
+  --line-2: #33425a;
+  --fg: #e7ecf4;
+  --fg-2: #a9b4c6;
+  --fg-3: #7d8aa1;
+  --accent: #9db1ff;
+  --accent-ink: #0d1117;
+  --accent-soft: rgba(157, 177, 255, .14);
+  --ok: #46c39b;
+  --warn: #f0b04a;
+  --bad: #ff6b5e;
+  --ok-soft: rgba(70, 195, 155, .15);
+  --warn-soft: rgba(240, 176, 74, .16);
+  --bad-soft: rgba(255, 107, 94, .16);
+  --foil-1: #c9d3e3;
+  --foil-2: #8b97ab;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r: 14px;
+  --wrap: 1200px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f5f9; --bg-2: #e9edf4; --panel: #ffffff; --panel-2: #f6f8fc; --line: #d9dfea; --line-2: #c4ccdb;
+    --fg: #121826; --fg-2: #445064; --fg-3: #66728a; --accent: #3e55d6; --accent-ink: #ffffff; --accent-soft: rgba(62, 85, 214, .1);
+    --ok: #12825f; --warn: #a96500; --bad: #c8372b; --ok-soft: rgba(18, 130, 95, .11); --warn-soft: rgba(200, 120, 0, .12); --bad-soft: rgba(200, 55, 43, .1);
+    --foil-1: #8d99ad; --foil-2: #5e6a80; --shadow: 0 16px 40px rgba(20, 30, 60, .12);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f5f9; --bg-2: #e9edf4; --panel: #ffffff; --panel-2: #f6f8fc; --line: #d9dfea; --line-2: #c4ccdb;
+  --fg: #121826; --fg-2: #445064; --fg-3: #66728a; --accent: #3e55d6; --accent-ink: #ffffff; --accent-soft: rgba(62, 85, 214, .1);
+  --ok: #12825f; --warn: #a96500; --bad: #c8372b; --ok-soft: rgba(18, 130, 95, .11); --warn-soft: rgba(200, 120, 0, .12); --bad-soft: rgba(200, 55, 43, .1);
+  --foil-1: #8d99ad; --foil-2: #5e6a80; --shadow: 0 16px 40px rgba(20, 30, 60, .12);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -.015em; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 4.4rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 650; }
+h3 { font-size: 1.15rem; font-weight: 650; letter-spacing: 0; }
+p { margin: 0; }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lede { font-size: 1.15rem; color: var(--fg-2); max-width: 60ch; }
+.muted { color: var(--fg-2); }
+.small { font-size: .875rem; }
+.eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 18px; height: 62px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 1.12rem; flex: none; }
+.mark { width: 26px; height: 26px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 3px; border-radius: 7px; background: linear-gradient(140deg, var(--foil-1), var(--foil-2)); }
+.mark i { border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--accent); }
+.mark i:nth-child(4) { background: var(--bg); box-shadow: inset 0 0 0 2px var(--bad); opacity: .9; }
+.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--fg-2); text-decoration: none; font-size: .9rem; padding: 7px 11px; border-radius: 999px; white-space: nowrap; }
+.nav a:hover { color: var(--fg); background: var(--panel); }
+.nav a[aria-current="page"] { color: var(--fg); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.theme-btn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--fg-2); cursor: pointer; display: grid; place-items: center; }
+.theme-btn:hover { color: var(--fg); }
+@media (max-width: 760px) {
+  .top .wrap { height: auto; flex-wrap: wrap; gap: 6px 12px; padding-block: 10px; }
+  .nav { order: 3; flex-basis: 100%; }
+  .brand { flex: 1; }
+}
+
+/* sections */
+main { display: block; }
+.section { padding-block: clamp(48px, 7vw, 88px); }
+.section + .section { border-top: 1px solid var(--line); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.grid { display: grid; gap: 18px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 960px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .g2, .g4 { grid-template-columns: 1fr; } }
+.page-head { padding-block: 44px 28px; display: flex; flex-direction: column; gap: 14px; }
+.page-head h1 { font-size: clamp(2rem, 4.2vw, 3.2rem); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
+.panel.flat { background: transparent; }
+.kpi { display: flex; flex-direction: column; gap: 6px; }
+.kpi .v { font-family: var(--display); font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--fg-2); font-size: .92rem; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid var(--line-2); color: var(--fg); background: var(--panel); cursor: pointer; font-family: var(--body); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.sm { padding: 7px 12px; font-size: .85rem; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; background: var(--panel-2); color: var(--fg-2); border: 1px solid var(--line); }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.chip.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.chip.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+.chip.plain::before { display: none; }
+
+/* forms */
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--fg-2); min-width: 0; }
+input[type=search], select, input[type=text] {
+  font: inherit; font-size: .95rem; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; min-width: 0; width: 100%;
+}
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.range-v { font-family: var(--mono); color: var(--fg); font-size: .9rem; }
+
+/* footer */
+.foot { border-top: 1px solid var(--line); padding-block: 30px 40px; color: var(--fg-3); font-size: .85rem; }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+
+/* charts */
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--fg-3); font-family: var(--mono); font-size: 11px; }
+.chart .ax { stroke: var(--line-2); stroke-width: 1; }
+.chart .gr { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--fg-2); }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.scroll-x { overflow-x: auto; }
+
+/* risk bar */
+.rbar { position: relative; height: 10px; border-radius: 6px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+.rbar .f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+.rbar .ci { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--fg-2); border-right: 2px solid var(--fg-2); opacity: .55; }
+
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; color: var(--fg-2); }
+.note { font-size: .82rem; color: var(--fg-3); }
+.tag-sim { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--warn); border: 1px dashed var(--warn); border-radius: 6px; padding: 2px 7px; }
+canvas.three { display: block; width: 100%; height: 100%; touch-action: none; }
+.fade-in { animation: fi .6s ease both; }
+@keyframes fi { from { opacity: .001; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } * { scroll-behavior: auto !important; } }
+</style>
+<script>/* Shared helpers: theme toggle, data loading, formatting, tiny SVG chart kit. */
+(function () {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("ss-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  window.SS = window.SS || {};
+  const SS = window.SS;
+
+  SS.isDark = () => {
+    const t = root.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return !window.matchMedia("(prefers-color-scheme: light)").matches;
+  };
+  SS.css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  SS.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  SS.onTheme = [];
+  document.addEventListener("DOMContentLoaded", () => {
+    const b = document.getElementById("themeBtn");
+    if (b) {
+      const paint = () => { b.innerHTML = SS.isDark() ? "&#9790;" : "&#9728;"; b.setAttribute("aria-label", SS.isDark() ? "Switch to light theme" : "Switch to dark theme"); };
+      paint();
+      b.addEventListener("click", () => {
+        const next = SS.isDark() ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("ss-theme", next); } catch (e) {}
+        paint(); SS.onTheme.forEach((f) => f());
+      });
+    }
+    window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => SS.onTheme.forEach((f) => f()));
+  });
+
+  const cache = {};
+  SS.load = (name) => cache[name] || (cache[name] = fetch("data/" + name + ".json").then((r) => {
+    if (!r.ok) throw new Error("Could not load " + name);
+    return r.json();
+  }));
+
+  SS.pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
+  SS.n = (x) => Number(x).toLocaleString("en-AU");
+  SS.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  SS.slug = (m) => m.replace(/ \+ /g, "~").replace(/ /g, "_").replace(/[^A-Za-z0-9._~-]/g, "");
+  SS.unslug = (s) => decodeURIComponent(s).replace(/~/g, " + ").replace(/_/g, " ");
+  SS.title = (m) => m.split(" + ").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" + ");
+  SS.riskColor = (r) => (r >= 0.6 ? SS.css("--bad") : r >= 0.3 ? SS.css("--warn") : SS.css("--ok"));
+  SS.riskClass = (r) => (r >= 0.6 ? "bad" : r >= 0.3 ? "warn" : "ok");
+  SS.riskWord = (r) => (r >= 0.6 ? "High" : r >= 0.3 ? "Medium" : "Low");
+  SS.bind = (obj) => {
+    document.querySelectorAll("[data-k]").forEach((el) => {
+      const path = el.getAttribute("data-k").split(".");
+      let v = obj; for (const p of path) v = v == null ? v : v[p];
+      if (v == null) return;
+      const fmt = el.getAttribute("data-fmt");
+      el.textContent = fmt === "pct" ? SS.pct(v) : fmt === "pct1" ? SS.pct(v, 1) : fmt === "x" ? v.toFixed(1) + "×" : fmt === "x2" ? v.toFixed(2) + "×" : fmt === "d2" ? v.toFixed(2) : fmt === "d3" ? v.toFixed(3) : typeof v === "number" ? SS.n(v) : v;
+    });
+  };
+
+  // Seeded random numbers so simulations are repeatable
+  SS.rng = (seed) => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; }; };
+
+  // ---- tiny SVG chart kit
+  const NS = "http://www.w3.org/2000/svg";
+  SS.svg = (w, h, cls = "chart") => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("class", cls); s.setAttribute("role", "img"); return s; };
+  SS.el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  SS.text = (parent, x, y, str, attrs = {}) => { const t = SS.el("text", Object.assign({ x, y }, attrs), parent); t.textContent = str; return t; };
+
+  /* Line chart. series: [{name, color, pts:[[x,y]...], dash}] */
+  SS.lineChart = (host, { series, x0, x1, y0, y1, xticks, yticks, xfmt, yfmt, w = 720, h = 300, label }) => {
+    host.innerHTML = "";
+    const m = { l: 52, r: 18, t: 14, b: 34 };
+    const s = SS.svg(w, h); if (label) s.setAttribute("aria-label", label);
+    const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (w - m.l - m.r);
+    const Y = (y) => h - m.b - ((y - y0) / (y1 - y0)) * (h - m.t - m.b);
+    yticks.forEach((v) => { SS.el("line", { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v), class: "gr" }, s); SS.text(s, m.l - 8, Y(v) + 4, yfmt ? yfmt(v) : v, { "text-anchor": "end" }); });
+    xticks.forEach((v) => SS.text(s, X(v), h - m.b + 18, xfmt ? xfmt(v) : v, { "text-anchor": "middle" }));
+    SS.el("line", { x1: m.l, x2: w - m.r, y1: h - m.b, y2: h - m.b, class: "ax" }, s);
+    series.forEach((se) => {
+      const d = se.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+      if (se.area) {
+        const a = d + ` L${X(se.pts[se.pts.length - 1][0]).toFixed(1)} ${Y(y0)} L${X(se.pts[0][0]).toFixed(1)} ${Y(y0)} Z`;
+        SS.el("path", { d: a, style: `fill:${se.color}`, opacity: 0.12 }, s);
+      }
+      SS.el("path", { d, fill: "none", style: `stroke:${se.color}`, "stroke-width": se.width || 2.4, "stroke-dasharray": se.dash || "none", "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+      if (se.dots) se.pts.forEach((p) => SS.el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.4, style: `fill:${se.color}` }, s));
+      const last = se.pts[se.pts.length - 1];
+      if (se.end) SS.el("circle", { cx: X(last[0]), cy: Y(last[1]), r: 4.5, style: `fill:${se.color};stroke:var(--panel)`, "stroke-width": 2 }, s);
+    });
+    host.appendChild(s);
+    return { s, X, Y };
+  };
+
+  SS.nav = (page) => {
+    const items = [["index.html", "Overview"], ["radar.html", "Risk Radar"], ["domino.html", "Domino Lab"], ["planner.html", "Response Planner"], ["evidence.html", "Evidence"], ["method.html", "Method"]];
+    return items.map(([h, t]) => `<a href="${h}"${h === page ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+  };
+})();
+</script>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html" aria-label="ShortageShield home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>ShortageShield</a>
+<nav class="nav" aria-label="Pages"><a href="index.html">Overview</a><a href="radar.html">Risk Radar</a><a href="domino.html">Domino Lab</a><a href="planner.html">Response Planner</a><a href="evidence.html" aria-current="page">Evidence</a><a href="method.html">Method</a></nav>
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme">&#9790;</button>
+</div></header>
+<main id="main">
+<style>
+  .ev { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .ev { grid-template-columns: 1fr; } }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1.3fr) 1fr 1fr; gap: 0; font-size: .92rem; }
+  .cmp > div { padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  .cmp .h { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); font-weight: 600; }
+  .cmp .n { font-family: var(--mono); text-align: right; }
+  .cmp .win { color: var(--ok); font-weight: 600; }
+  .imp { display: flex; flex-direction: column; gap: 8px; }
+  .imp-row { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 12px; align-items: center; font-size: .86rem; }
+  .imp-row .t { height: 10px; border-radius: 6px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); position: relative; }
+  .imp-row .t span { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--accent); }
+  table.g { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  table.g th, table.g td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.g th { color: var(--fg-3); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+  table.g td.n { text-align: right; font-family: var(--mono); }
+</style>
+
+<section class="wrap page-head">
+  <span class="eyebrow">Evidence</span>
+  <h1>Would it have warned us in time?</h1>
+  <p class="lede">The model learned only from shortage reports up to the end of 2023. It was then asked, every quarter from January 2024 to April 2026, to rank the <span data-k="test_molecules">866</span> medicines that had been short before. We checked its ranking against the shortages that actually started in the six months after each date.</p>
+</section>
+
+<section class="wrap ev" style="padding-bottom:20px">
+  <div class="panel stack">
+    <h3>Model against the rule of thumb</h3>
+    <p class="note">The rule of thumb is what a busy pharmacist might use: medicines short in the last year, most recent first.</p>
+    <div class="cmp" id="cmp"></div>
+    <p class="note"><b>Ranking score (AUC):</b> pick one medicine that did run short and one that didn’t. This is how often the model ranks the right one higher. 0.5 is a coin toss, 1.0 is perfect.</p>
+  </div>
+  <div class="panel stack">
+    <h3>Ranking score each quarter</h3>
+    <div id="perq"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>ShortageShield</span><span><i style="background:var(--fg-3)"></i>Rule of thumb</span></div>
+    <p class="note">The model ranked better in <b id="wins">10 of 10</b> quarters. Both get harder in 2025, when fewer shortages started overall.</p>
+  </div>
+  <div class="panel stack">
+    <h3>Are the chances honest?</h3>
+    <div id="cal"></div>
+    <p class="note">Across: predicted chance of a shortage. Up: share that really ran short.</p><div class="legend"><span><i style="background:var(--accent)"></i>Model before recalibration</span><span><i style="background:var(--fg-3)"></i>Perfect calibration</span></div>
+    <p class="note">Points below the diagonal mean the raw model was too pessimistic: shortages became less common after 2023. The scores shown on the Risk Radar are recalibrated to the 2024–2026 rate.</p>
+  </div>
+  <div class="panel stack">
+    <h3>What drives the score</h3>
+    <p class="note">Average size of each signal’s push on the score (SHAP values) across all medicines today.</p>
+    <div class="imp" id="imp"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap ev">
+    <div class="panel stack">
+      <span class="eyebrow">The domino effect</span>
+      <h3>Brands of the same medicine</h3>
+      <div id="domBars"></div>
+      <p class="note">Medicines with two or more suppliers, 2019–2026. “After” counts shortage starts by a different supplier within 90 days of a shortage starting. The interval comes from re-sampling medicines 300 times.</p>
+    </div>
+    <div class="panel stack">
+      <span class="eyebrow">The domino effect</span>
+      <h3>Different medicines in the same group</h3>
+      <p class="muted small">Here the effect is weak. Big groups such as statins almost always have some shortage running, so a 90-day window cannot separate cause from background. ShortageShield reports this instead of overstating it.</p>
+      <div class="scroll-x"><table class="g" id="grpTbl"></table></div>
+      <p class="note">The 8 groups with the largest lift are shown (groups with at least 20 shortage starts). Many groups show no lift at all.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap ev">
+    <div class="panel stack">
+      <span class="eyebrow">How long shortages last</span>
+      <h3>Share of shortages still going after each day</h3>
+      <div id="km"></div>
+      <div class="legend" id="kmLeg"></div>
+      <p class="note">Kaplan–Meier survival curves from <span id="kmN"></span> shortages. Shortages still running on 15 October 2026 count as “still going” up to that day, so long shortages are not undercounted.</p>
+    </div>
+    <div class="panel stack">
+      <span class="eyebrow">How long shortages last</span>
+      <h3>Typical length by cause</h3>
+      <div class="scroll-x"><table class="g" id="kmTbl"></table></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(async function () {
+  const [mt, dm, sv] = await Promise.all([SS.load("metrics"), SS.load("domino"), SS.load("survival")]);
+  const $ = (id) => document.getElementById(id);
+  SS.bind(mt);
+  const rows = [["Ranking score (AUC)", mt.auc_model.toFixed(3), mt.auc_rule.toFixed(3)],
+    ["Precision–recall score", mt.ap_model.toFixed(3), mt.ap_rule.toFixed(3)],
+    ["Shortages caught in its top 20%", SS.pct(mt.top20_recall_model, 1), SS.pct(mt.top20_recall_rule, 1)],
+    ["Top 20% that really ran short", SS.pct(mt.top20_precision_model, 1), SS.pct(mt.top20_precision_rule, 1)],
+    ["Caught, flagging as many as the rule", SS.pct(mt.matched_recall_model, 1), SS.pct(mt.rule_recall, 1)]];
+  $("cmp").innerHTML = '<div class="h">Measure</div><div class="h n">Model</div><div class="h n">Rule</div>' + rows.map(([a, b, c]) => `<div>${a}</div><div class="n ${parseFloat(b) > parseFloat(c) ? "win" : ""}">${b}</div><div class="n">${c}</div>`).join("");
+  const pq = mt.per_quarter;
+  $("wins").textContent = pq.filter((q) => q.auc_model > q.auc_rule).length + " of " + pq.length;
+  const lab = (i) => pq[i].t.slice(2, 7).replace("-", "/");
+  SS.lineChart($("perq"), { series: [{ color: "var(--fg-3)", pts: pq.map((q, i) => [i, q.auc_rule]), dash: "5 5", dots: true }, { color: "var(--accent)", pts: pq.map((q, i) => [i, q.auc_model]), dots: true, end: true }],
+    x0: -0.3, x1: pq.length - 0.7, y0: 0.65, y1: 0.85, xticks: pq.map((q, i) => i).filter((i) => i % 2 === 0), xfmt: lab, yticks: [0.65, 0.7, 0.75, 0.8, 0.85], yfmt: (v) => v.toFixed(2), w: 560, h: 240, label: "Ranking score per test quarter" });
+  // calibration
+  const cal = mt.calibration;
+  const r = SS.lineChart($("cal"), { series: [{ color: "var(--fg-3)", pts: [[0, 0], [1, 1]], dash: "4 4", width: 1.5 }, { color: "var(--accent)", pts: cal.map((c) => [c.pred, c.obs]), dots: true }],
+    x0: 0, x1: 1, y0: 0, y1: 1, xticks: [0, 0.25, 0.5, 0.75, 1], yticks: [0, 0.25, 0.5, 0.75, 1], xfmt: (v) => SS.pct(v), yfmt: (v) => SS.pct(v), w: 560, h: 280, label: "Predicted against observed shortage rate" });
+  // importance
+  const mx = Math.max(...mt.importance.map((d) => d.v));
+  $("imp").innerHTML = mt.importance.map((d) => `<div class="imp-row"><span>${SS.esc(d.f)}</span><div class="t"><span style="width:${(d.v / mx * 100).toFixed(1)}%"></span></div></div>`).join("");
+  // domino
+  const sm = dm.same_molecule;
+  $("domBars").innerHTML = [["After a brand runs short", sm.after_shortage, "var(--bad)"], ["Any 90-day window", sm.any_month, "var(--fg-3)"]].map(([l, v, c]) =>
+    `<div class="imp-row" style="grid-template-columns:minmax(0,1fr) 180px 60px"><span>${l}</span><div class="t"><span style="width:${(v * 100).toFixed(1)}%;background:${c}"></span></div><span class="mono small">${SS.pct(v, 1)}</span></div>`).join("") +
+    `<p style="font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--accent);margin-top:8px">${sm.lift.toFixed(2)}× <span class="small muted" style="font-family:var(--body);font-weight:400">90% interval ${sm.lift_90ci[0].toFixed(2)}–${sm.lift_90ci[1].toFixed(2)}×, ${SS.n(sm.triggers)} shortage starts</span></p>`;
+  const groups = Object.entries(dm.per_class).filter(([, v]) => v.triggers >= 20).map(([k, v]) => ({ k, ...v, lift: v.cond / v.base })).sort((a, b) => b.lift - a.lift);
+  $("grpTbl").innerHTML = `<thead><tr><th>Group</th><th style="text-align:right">After</th><th style="text-align:right">Any window</th><th style="text-align:right">Lift</th></tr></thead><tbody>` +
+    groups.slice(0, 8).map((g) => `<tr><td>${SS.esc(g.k)}</td><td class="n">${SS.pct(g.cond)}</td><td class="n">${SS.pct(g.base)}</td><td class="n">${g.lift.toFixed(2)}×</td></tr>`).join("") +
+    `<tr><td><b>All groups</b></td><td class="n">${SS.pct(dm.same_group.after_shortage)}</td><td class="n">${SS.pct(dm.same_group.any_month)}</td><td class="n"><b>${dm.same_group.lift.toFixed(2)}×</b></td></tr></tbody>`;
+  // survival
+  const cols = ["var(--accent)", "var(--bad)", "var(--warn)", "var(--ok)", "var(--fg-3)"];
+  const want = ["Manufacturing", "Commercial Changes / Commercial viability", "Unexpected increase in consumer demand", "Unexpected increase in demand due to other sponsors unable to supply", "Transport / Logistic issues / Storage capacity issues"];
+  const pick = want.filter((k) => sv.by_reason[k]).map((k) => [k, sv.by_reason[k]]);
+  const nice = (s) => ({ "Commercial Changes / Commercial viability": "Commercial reasons", "Unexpected increase in consumer demand": "Demand spike", "Unexpected increase in demand due to other sponsors unable to supply": "Knock-on from other suppliers", "Transport / Logistic issues / Storage capacity issues": "Transport or storage" }[s] || s);
+  SS.lineChart($("km"), { series: pick.map(([k, v], i) => ({ color: cols[i], pts: v.curve.filter((p) => p[0] <= 365) })), x0: 0, x1: 365, y0: 0, y1: 1,
+    xticks: [0, 60, 120, 180, 240, 300, 365], yticks: [0, 0.25, 0.5, 0.75, 1], yfmt: (v) => SS.pct(v), xfmt: (v) => v + "d", w: 560, h: 260, label: "Share of shortages still going by days since start" });
+  $("kmLeg").innerHTML = pick.map(([k], i) => `<span><i style="background:${cols[i]}"></i>${SS.esc(nice(k))}</span>`).join("");
+  $("kmN").textContent = SS.n(sv.n) + " (" + SS.n(sv.censored) + " still running)";
+  $("kmTbl").innerHTML = `<thead><tr><th>Cause</th><th style="text-align:right">Shortages</th><th style="text-align:right">Median length</th><th style="text-align:right">Still going at 6 months</th></tr></thead><tbody>` +
+    Object.entries(sv.by_reason).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${SS.esc(nice(k))}</td><td class="n">${SS.n(v.n)}</td><td class="n">${v.median} days</td><td class="n">${SS.pct(v.p_over_180)}</td></tr>`).join("") +
+    `<tr><td><b>All shortages</b></td><td class="n">${SS.n(sv.n)}</td><td class="n"><b>${sv.overall.median} days</b></td><td class="n">${SS.pct(sv.overall.p_over_180)}</td></tr></tbody>`;
+})().catch((e) => console.error(e));
+</script>
+
+</main>
+<footer class="foot"><div class="wrap">
+<span>Data: TGA Medicine Shortage Reports Database, exported 15 October 2026. Not medical advice; talk to your pharmacist or doctor before changing any medicine.</span>
+<span>ShortageShield · Reihaneh Rahmati · Optimise 26</span>
+</div></footer>
+</body>
+</html>

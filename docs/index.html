@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShortageShield</title>
+<meta name="description" content="Predicting Australian medicine shortages, and the ones they cause, from TGA shortage reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/* Layout concept: a pharmacy dispensary at night. Foil-blister motifs, availability labels as
+   the semantic system, one lilac-blue "foil" accent; data set in mono like an ARTG listing. */
+:root {
+  --bg: #0d1117;
+  --bg-2: #121823;
+  --panel: #161e2b;
+  --panel-2: #1c2636;
+  --line: #273347;
+  --line-2: #33425a;
+  --fg: #e7ecf4;
+  --fg-2: #a9b4c6;
+  --fg-3: #7d8aa1;
+  --accent: #9db1ff;
+  --accent-ink: #0d1117;
+  --accent-soft: rgba(157, 177, 255, .14);
+  --ok: #46c39b;
+  --warn: #f0b04a;
+  --bad: #ff6b5e;
+  --ok-soft: rgba(70, 195, 155, .15);
+  --warn-soft: rgba(240, 176, 74, .16);
+  --bad-soft: rgba(255, 107, 94, .16);
+  --foil-1: #c9d3e3;
+  --foil-2: #8b97ab;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r: 14px;
+  --wrap: 1200px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f5f9; --bg-2: #e9edf4; --panel: #ffffff; --panel-2: #f6f8fc; --line: #d9dfea; --line-2: #c4ccdb;
+    --fg: #121826; --fg-2: #445064; --fg-3: #66728a; --accent: #3e55d6; --accent-ink: #ffffff; --accent-soft: rgba(62, 85, 214, .1);
+    --ok: #12825f; --warn: #a96500; --bad: #c8372b; --ok-soft: rgba(18, 130, 95, .11); --warn-soft: rgba(200, 120, 0, .12); --bad-soft: rgba(200, 55, 43, .1);
+    --foil-1: #8d99ad; --foil-2: #5e6a80; --shadow: 0 16px 40px rgba(20, 30, 60, .12);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f5f9; --bg-2: #e9edf4; --panel: #ffffff; --panel-2: #f6f8fc; --line: #d9dfea; --line-2: #c4ccdb;
+  --fg: #121826; --fg-2: #445064; --fg-3: #66728a; --accent: #3e55d6; --accent-ink: #ffffff; --accent-soft: rgba(62, 85, 214, .1);
+  --ok: #12825f; --warn: #a96500; --bad: #c8372b; --ok-soft: rgba(18, 130, 95, .11); --warn-soft: rgba(200, 120, 0, .12); --bad-soft: rgba(200, 55, 43, .1);
+  --foil-1: #8d99ad; --foil-2: #5e6a80; --shadow: 0 16px 40px rgba(20, 30, 60, .12);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -.015em; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 4.4rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 650; }
+h3 { font-size: 1.15rem; font-weight: 650; letter-spacing: 0; }
+p { margin: 0; }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lede { font-size: 1.15rem; color: var(--fg-2); max-width: 60ch; }
+.muted { color: var(--fg-2); }
+.small { font-size: .875rem; }
+.eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 18px; height: 62px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 1.12rem; flex: none; }
+.mark { width: 26px; height: 26px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 3px; border-radius: 7px; background: linear-gradient(140deg, var(--foil-1), var(--foil-2)); }
+.mark i { border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--accent); }
+.mark i:nth-child(4) { background: var(--bg); box-shadow: inset 0 0 0 2px var(--bad); opacity: .9; }
+.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--fg-2); text-decoration: none; font-size: .9rem; padding: 7px 11px; border-radius: 999px; white-space: nowrap; }
+.nav a:hover { color: var(--fg); background: var(--panel); }
+.nav a[aria-current="page"] { color: var(--fg); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.theme-btn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--fg-2); cursor: pointer; display: grid; place-items: center; }
+.theme-btn:hover { color: var(--fg); }
+@media (max-width: 760px) {
+  .top .wrap { height: auto; flex-wrap: wrap; gap: 6px 12px; padding-block: 10px; }
+  .nav { order: 3; flex-basis: 100%; }
+  .brand { flex: 1; }
+}
+
+/* sections */
+main { display: block; }
+.section { padding-block: clamp(48px, 7vw, 88px); }
+.section + .section { border-top: 1px solid var(--line); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.grid { display: grid; gap: 18px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 960px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .g2, .g4 { grid-template-columns: 1fr; } }
+.page-head { padding-block: 44px 28px; display: flex; flex-direction: column; gap: 14px; }
+.page-head h1 { font-size: clamp(2rem, 4.2vw, 3.2rem); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
+.panel.flat { background: transparent; }
+.kpi { display: flex; flex-direction: column; gap: 6px; }
+.kpi .v { font-family: var(--display); font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--fg-2); font-size: .92rem; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid var(--line-2); color: var(--fg); background: var(--panel); cursor: pointer; font-family: var(--body); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.sm { padding: 7px 12px; font-size: .85rem; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; background: var(--panel-2); color: var(--fg-2); border: 1px solid var(--line); }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.chip.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.chip.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+.chip.plain::before { display: none; }
+
+/* forms */
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--fg-2); min-width: 0; }
+input[type=search], select, input[type=text] {
+  font: inherit; font-size: .95rem; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; min-width: 0; width: 100%;
+}
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.range-v { font-family: var(--mono); color: var(--fg); font-size: .9rem; }
+
+/* footer */
+.foot { border-top: 1px solid var(--line); padding-block: 30px 40px; color: var(--fg-3); font-size: .85rem; }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+
+/* charts */
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--fg-3); font-family: var(--mono); font-size: 11px; }
+.chart .ax { stroke: var(--line-2); stroke-width: 1; }
+.chart .gr { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--fg-2); }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.scroll-x { overflow-x: auto; }
+
+/* risk bar */
+.rbar { position: relative; height: 10px; border-radius: 6px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+.rbar .f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+.rbar .ci { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--fg-2); border-right: 2px solid var(--fg-2); opacity: .55; }
+
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; color: var(--fg-2); }
+.note { font-size: .82rem; color: var(--fg-3); }
+.tag-sim { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--warn); border: 1px dashed var(--warn); border-radius: 6px; padding: 2px 7px; }
+canvas.three { display: block; width: 100%; height: 100%; touch-action: none; }
+.fade-in { animation: fi .6s ease both; }
+@keyframes fi { from { opacity: .001; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } * { scroll-behavior: auto !important; } }
+</style>
+<script>/* Shared helpers: theme toggle, data loading, formatting, tiny SVG chart kit. */
+(function () {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("ss-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  window.SS = window.SS || {};
+  const SS = window.SS;
+
+  SS.isDark = () => {
+    const t = root.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return !window.matchMedia("(prefers-color-scheme: light)").matches;
+  };
+  SS.css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  SS.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  SS.onTheme = [];
+  document.addEventListener("DOMContentLoaded", () => {
+    const b = document.getElementById("themeBtn");
+    if (b) {
+      const paint = () => { b.innerHTML = SS.isDark() ? "&#9790;" : "&#9728;"; b.setAttribute("aria-label", SS.isDark() ? "Switch to light theme" : "Switch to dark theme"); };
+      paint();
+      b.addEventListener("click", () => {
+        const next = SS.isDark() ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("ss-theme", next); } catch (e) {}
+        paint(); SS.onTheme.forEach((f) => f());
+      });
+    }
+    window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => SS.onTheme.forEach((f) => f()));
+  });
+
+  const cache = {};
+  SS.load = (name) => cache[name] || (cache[name] = fetch("data/" + name + ".json").then((r) => {
+    if (!r.ok) throw new Error("Could not load " + name);
+    return r.json();
+  }));
+
+  SS.pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
+  SS.n = (x) => Number(x).toLocaleString("en-AU");
+  SS.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  SS.slug = (m) => m.replace(/ \+ /g, "~").replace(/ /g, "_").replace(/[^A-Za-z0-9._~-]/g, "");
+  SS.unslug = (s) => decodeURIComponent(s).replace(/~/g, " + ").replace(/_/g, " ");
+  SS.title = (m) => m.split(" + ").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" + ");
+  SS.riskColor = (r) => (r >= 0.6 ? SS.css("--bad") : r >= 0.3 ? SS.css("--warn") : SS.css("--ok"));
+  SS.riskClass = (r) => (r >= 0.6 ? "bad" : r >= 0.3 ? "warn" : "ok");
+  SS.riskWord = (r) => (r >= 0.6 ? "High" : r >= 0.3 ? "Medium" : "Low");
+  SS.bind = (obj) => {
+    document.querySelectorAll("[data-k]").forEach((el) => {
+      const path = el.getAttribute("data-k").split(".");
+      let v = obj; for (const p of path) v = v == null ? v : v[p];
+      if (v == null) return;
+      const fmt = el.getAttribute("data-fmt");
+      el.textContent = fmt === "pct" ? SS.pct(v) : fmt === "pct1" ? SS.pct(v, 1) : fmt === "x" ? v.toFixed(1) + "×" : fmt === "x2" ? v.toFixed(2) + "×" : fmt === "d2" ? v.toFixed(2) : fmt === "d3" ? v.toFixed(3) : typeof v === "number" ? SS.n(v) : v;
+    });
+  };
+
+  // Seeded random numbers so simulations are repeatable
+  SS.rng = (seed) => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; }; };
+
+  // ---- tiny SVG chart kit
+  const NS = "http://www.w3.org/2000/svg";
+  SS.svg = (w, h, cls = "chart") => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("class", cls); s.setAttribute("role", "img"); return s; };
+  SS.el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  SS.text = (parent, x, y, str, attrs = {}) => { const t = SS.el("text", Object.assign({ x, y }, attrs), parent); t.textContent = str; return t; };
+
+  /* Line chart. series: [{name, color, pts:[[x,y]...], dash}] */
+  SS.lineChart = (host, { series, x0, x1, y0, y1, xticks, yticks, xfmt, yfmt, w = 720, h = 300, label }) => {
+    host.innerHTML = "";
+    const m = { l: 52, r: 18, t: 14, b: 34 };
+    const s = SS.svg(w, h); if (label) s.setAttribute("aria-label", label);
+    const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (w - m.l - m.r);
+    const Y = (y) => h - m.b - ((y - y0) / (y1 - y0)) * (h - m.t - m.b);
+    yticks.forEach((v) => { SS.el("line", { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v), class: "gr" }, s); SS.text(s, m.l - 8, Y(v) + 4, yfmt ? yfmt(v) : v, { "text-anchor": "end" }); });
+    xticks.forEach((v) => SS.text(s, X(v), h - m.b + 18, xfmt ? xfmt(v) : v, { "text-anchor": "middle" }));
+    SS.el("line", { x1: m.l, x2: w - m.r, y1: h - m.b, y2: h - m.b, class: "ax" }, s);
+    series.forEach((se) => {
+      const d = se.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+      if (se.area) {
+        const a = d + ` L${X(se.pts[se.pts.length - 1][0]).toFixed(1)} ${Y(y0)} L${X(se.pts[0][0]).toFixed(1)} ${Y(y0)} Z`;
+        SS.el("path", { d: a, style: `fill:${se.color}`, opacity: 0.12 }, s);
+      }
+      SS.el("path", { d, fill: "none", style: `stroke:${se.color}`, "stroke-width": se.width || 2.4, "stroke-dasharray": se.dash || "none", "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+      if (se.dots) se.pts.forEach((p) => SS.el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.4, style: `fill:${se.color}` }, s));
+      const last = se.pts[se.pts.length - 1];
+      if (se.end) SS.el("circle", { cx: X(last[0]), cy: Y(last[1]), r: 4.5, style: `fill:${se.color};stroke:var(--panel)`, "stroke-width": 2 }, s);
+    });
+    host.appendChild(s);
+    return { s, X, Y };
+  };
+
+  SS.nav = (page) => {
+    const items = [["index.html", "Overview"], ["radar.html", "Risk Radar"], ["domino.html", "Domino Lab"], ["planner.html", "Response Planner"], ["evidence.html", "Evidence"], ["method.html", "Method"]];
+    return items.map(([h, t]) => `<a href="${h}"${h === page ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+  };
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html" aria-label="ShortageShield home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>ShortageShield</a>
+<nav class="nav" aria-label="Pages"><a href="index.html" aria-current="page">Overview</a><a href="radar.html">Risk Radar</a><a href="domino.html">Domino Lab</a><a href="planner.html">Response Planner</a><a href="evidence.html">Evidence</a><a href="method.html">Method</a></nav>
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme">&#9790;</button>
+</div></header>
+<main id="main">
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 40px 56px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-3d { position: relative; aspect-ratio: 5 / 4; max-width: 100%; border-radius: 22px; background:
+      radial-gradient(70% 60% at 50% 45%, var(--accent-soft), transparent 70%), var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+  .hero-3d .cap { position: absolute; left: 16px; right: 16px; bottom: 14px; font-family: var(--mono); font-size: .78rem; color: var(--fg-2); }
+  .hero-3d.no3d { display: grid; place-items: center; }
+  .hero-3d.no3d::after { content: "3D view needs WebGL"; color: var(--fg-3); font-size: .85rem; }
+  .ask { display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
+  .ask:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .ask .q { font-family: var(--display); font-size: 1.35rem; font-weight: 650; line-height: 1.15; }
+  .ask .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: .9rem; }
+  .finding { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; align-items: center; }
+  .big { font-family: var(--display); font-weight: 750; font-size: clamp(4.5rem, 11vw, 8rem); line-height: .9; letter-spacing: -.04em; color: var(--accent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bars { display: flex; flex-direction: column; gap: 14px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 12px; align-items: center; font-size: .9rem; }
+  .bar-track { height: 14px; background: var(--panel-2); border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .bar-track span { display: block; height: 100%; border-radius: 8px; }
+  @media (max-width: 860px) { .hero, .finding { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 110px 1fr 56px; } }
+</style>
+
+<section class="wrap hero">
+  <div class="stack" style="gap:22px">
+    <span class="eyebrow">Australian medicine shortages · TGA data to <span data-k="export_date">15 October 2026</span></span>
+    <h1>Shortages don’t happen <em>one at a time.</em></h1>
+    <p class="lede">ShortageShield reads every medicine shortage reported to the Therapeutic Goods Administration since 2019. It predicts which medicines are likely to run short next, measures how one shortage pulls the next one down, and plans where limited stock should go.</p>
+    <div class="row">
+      <a class="btn primary" href="radar.html">See what’s at risk</a>
+      <a class="btn" href="domino.html">Watch a domino run</a>
+    </div>
+  </div>
+  <div class="hero-3d" id="hero3d" aria-label="A 3D blister pack. Each row is one medicine and each pocket a brand. A pill leaves its pocket, then other brands of the same medicine follow.">
+    <p class="cap" id="heroCaption">Each row is one medicine. Each pocket is a brand.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap grid g4">
+    <div class="panel kpi"><span class="v" data-k="reports_since_2019">7,512</span><span class="l">shortage reports since 2019</span></div>
+    <div class="panel kpi"><span class="v" data-k="medicines_affected_since_2019">863</span><span class="l">different medicines affected</span></div>
+    <div class="panel kpi"><span class="v" data-k="current">434</span><span class="l">products short today, <b data-k="current_critical">43</b> rated critical</span></div>
+    <div class="panel kpi"><span class="v"><span data-k="median_days">57</span> days</span><span class="l">typical length of a shortage (median)</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap stack" style="gap:28px">
+    <div class="stack" style="gap:10px">
+      <span class="eyebrow">Three questions, three tools</span>
+      <h2>From “it’s out of stock” to “we saw it coming”</h2>
+    </div>
+    <div class="grid g3">
+      <a class="panel ask" href="radar.html"><span class="eyebrow">Risk Radar</span><span class="q">Which medicines will run short next?</span><p class="muted">A risk score for <b data-k2="nrisk">891</b> medicines, with a range and the reasons behind each score.</p><span class="go">Open the radar →</span></a>
+      <a class="panel ask" href="domino.html"><span class="eyebrow">Domino Lab</span><span class="q">If one brand runs out, who falls next?</span><p class="muted">Pick a medicine, knock over one brand and watch the knock-on risk spread to the others in 3D.</p><span class="go">Open the lab →</span></a>
+      <a class="panel ask" href="planner.html"><span class="eyebrow">Response Planner</span><span class="q">Where should the remaining stock go?</span><p class="muted">An optimiser moves stock between Western Sydney pharmacies so the fewest patients miss doses.</p><span class="go">Open the planner →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap finding">
+    <div class="stack" style="gap:14px">
+      <span class="eyebrow">The domino effect, measured</span>
+      <div class="big" data-k3="lift">1.6×</div>
+      <h2 style="font-size:clamp(1.3rem,2.2vw,1.7rem)">After one brand of a medicine runs short, another brand of the same medicine is about <span data-k3="liftw">1.6 times</span> as likely to run short within 90 days.</h2>
+      <p class="muted small">90% interval <span class="mono" data-k3="ci">1.48–1.69×</span>, from <span data-k3="trig">6,325</span> shortage starts at medicines with two or more suppliers.</p>
+    </div>
+    <div class="panel stack" style="gap:20px">
+      <div class="bars" id="liftBars"></div>
+      <p class="callout small">The TGA records the supplier’s own reason. In <b data-k3="casrec">261</b> reports the reason was <i>“unexpected increase in demand due to other sponsors unable to supply”</i>. That is the domino, in the suppliers’ own words.</p>
+      <p class="note">Across <i>different</i> medicines in the same group (for example, two statins) the effect was much weaker (<span data-k3="grp">1.07×</span>), so ShortageShield focuses on brands of the same medicine.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap grid g2" style="align-items:start">
+    <div class="stack">
+      <span class="eyebrow">Tested on shortages it had never seen</span>
+      <h2>Trained on reports up to 2023. Tested on 2024–2026.</h2>
+      <p class="muted">For each quarter from January 2024, the model ranked every medicine that had been short before. Then we checked which ones actually ran short in the next six months, and compared it with the rule of thumb “if it was short this year, it’ll be short again”.</p>
+      <div class="pair">
+        <div class="panel kpi"><span class="v" data-k4="auc_model">0.78</span><span class="l">model ranking score (AUC)</span></div>
+        <div class="panel kpi"><span class="v" style="color:var(--fg-2)" data-k4="auc_rule">0.76</span><span class="l">rule of thumb</span></div>
+      </div>
+      <p class="small muted">It beat the rule in <b data-k4="wins">10 of 10</b> test quarters. <a href="evidence.html">See the full evidence</a>.</p>
+    </div>
+    <div class="panel stack">
+      <h3>Shortage reports started each year</h3>
+      <div id="yearChart"></div>
+      <p class="note">Products with a new supply impact reported to the TGA. Reporting became mandatory in January 2019.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+Promise.all([SS.load("stats"), SS.load("domino"), SS.load("metrics"), SS.load("risk")]).then(([st, dm, mt, rk]) => {
+  SS.bind(st);
+  const sm = dm.same_molecule;
+  const set = (attr, map) => document.querySelectorAll("[" + attr + "]").forEach((e) => { const v = map[e.getAttribute(attr)]; if (v != null) e.textContent = v; });
+  set("data-k2", { nrisk: SS.n(rk.items.length) });
+  set("data-k3", { lift: sm.lift.toFixed(1) + "×", liftw: sm.lift.toFixed(1) + " times", ci: sm.lift_90ci[0].toFixed(2) + "–" + sm.lift_90ci[1].toFixed(2) + "×",
+    trig: SS.n(sm.triggers), casrec: SS.n(dm.cascade_reason_records), grp: dm.same_group.lift.toFixed(2) + "×" });
+  const wins = mt.per_quarter.filter((q) => q.auc_model > q.auc_rule).length;
+  set("data-k4", { auc_model: mt.auc_model.toFixed(2), auc_rule: mt.auc_rule.toFixed(2), wins: wins + " of " + mt.per_quarter.length });
+  const bars = document.getElementById("liftBars");
+  const rows = [["Right after a brand ran short", sm.after_shortage, "var(--bad)"], ["Any 90-day window", sm.any_month, "var(--fg-3)"]];
+  bars.innerHTML = '<p class="small muted">Chance another brand of the same medicine starts a shortage within 90 days</p>' + rows.map(([l, v, c]) =>
+    `<div class="bar-row"><span>${l}</span><div class="bar-track"><span style="width:${(v * 100).toFixed(1)}%;background:${c}"></span></div><span class="mono">${SS.pct(v, 1)}</span></div>`).join("");
+  // yearly bars
+  const host = document.getElementById("yearChart");
+  const ys = Object.entries(st.per_year);
+  const w = 560, h = 230, m = { l: 40, r: 8, t: 10, b: 28 };
+  const s = SS.svg(w, h); s.setAttribute("aria-label", "Shortage reports per year, 2019 to 2025");
+  const max = 1200, bw = (w - m.l - m.r) / ys.length;
+  [0, 400, 800, 1200].forEach((v) => { const y = h - m.b - (v / max) * (h - m.t - m.b); SS.el("line", { x1: m.l, x2: w - m.r, y1: y, y2: y, class: "gr" }, s); SS.text(s, m.l - 6, y + 4, SS.n(v), { "text-anchor": "end" }); });
+  ys.forEach(([yr, v], i) => {
+    const bh = (v / max) * (h - m.t - m.b), x = m.l + i * bw + bw * 0.18;
+    SS.el("rect", { x, y: h - m.b - bh, width: bw * 0.64, height: bh, rx: 4, style: "fill:var(--accent)", opacity: 0.85 }, s);
+    SS.text(s, x + bw * 0.32, h - m.b - bh - 6, SS.n(v), { "text-anchor": "middle" });
+    SS.text(s, x + bw * 0.32, h - 8, yr, { "text-anchor": "middle" });
+  });
+  host.appendChild(s);
+}).catch((e) => console.error(e));
+</script>
+<script>
+/* Overview hero: a 3D blister pack. Each row is one medicine, each pocket a brand.
+   A pill leaves its pocket (a shortage); brands of the same medicine then wobble and may follow (the domino). */
+(function () {
+  const host = document.getElementById("hero3d");
+  if (!host || !window.THREE) { if (host) host.classList.add("no3d"); return; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { host.classList.add("no3d"); return; }
+  const T = THREE;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.domElement.className = "three";
+  host.appendChild(renderer.domElement);
+  const scene = new T.Scene();
+  const cam = new T.PerspectiveCamera(32, 1, 0.1, 100);
+  cam.position.set(0, 7.6, 10.4); cam.lookAt(0, -0.2, 0);
+
+  const COLS = 5, ROWS = 4, GAP = 1.25;
+  const W = COLS * GAP + 0.6, D = ROWS * GAP + 0.6;
+  const group = new T.Group(); scene.add(group);
+  group.rotation.set(-0.08, -0.32, 0.05);
+
+  const foilMat = new T.MeshStandardMaterial({ color: 0xc9d3e3, metalness: 0.85, roughness: 0.32 });
+  const tray = new T.Mesh(new T.BoxGeometry(W, 0.12, D), foilMat);
+  group.add(tray);
+  // embossed print lines on the foil
+  const lineMat = new T.MeshStandardMaterial({ color: 0x9aa6bb, metalness: 0.9, roughness: 0.5 });
+  for (let r = 0; r <= ROWS; r++) {
+    const l = new T.Mesh(new T.BoxGeometry(W - 0.2, 0.02, 0.025), lineMat);
+    l.position.set(0, 0.07, -D / 2 + 0.3 + r * GAP - GAP / 2 + (r === 0 ? GAP / 2 - 0.15 : 0));
+    if (r > 0 && r < ROWS) group.add(l);
+  }
+  const domeMat = new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.08, transmission: 0.9, transparent: true, opacity: 0.35, clearcoat: 1 });
+  const glowGeo = new T.CircleGeometry(0.5, 40);
+  const domeGeo = new T.SphereGeometry(0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+  const ROWCOL = [0x9db1ff, 0xf0b04a, 0x46c39b, 0xe9a5ff];
+  const cells = [];
+  function pillMesh(color) {
+    const g = new T.Group();
+    const half = new T.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.05 });
+    const white = new T.MeshStandardMaterial({ color: 0xf4f6fb, roughness: 0.4 });
+    const c1 = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.32, 24), half); c1.position.x = -0.16; c1.rotation.z = Math.PI / 2;
+    const c2 = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.32, 24), white); c2.position.x = 0.16; c2.rotation.z = Math.PI / 2;
+    const e1 = new T.Mesh(new T.SphereGeometry(0.17, 24, 12), half); e1.position.x = -0.32;
+    const e2 = new T.Mesh(new T.SphereGeometry(0.17, 24, 12), white); e2.position.x = 0.32;
+    g.add(c1, c2, e1, e2);
+    return g;
+  }
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const x = -W / 2 + 0.3 + GAP / 2 + c * GAP, z = -D / 2 + 0.3 + GAP / 2 + r * GAP;
+      const glow = new T.Mesh(glowGeo, new T.MeshBasicMaterial({ color: 0xff6b5e, transparent: true, opacity: 0 }));
+      glow.rotation.x = -Math.PI / 2; glow.position.set(x, 0.065, z); group.add(glow);
+      const dome = new T.Mesh(domeGeo, domeMat); dome.position.set(x, 0.06, z); dome.scale.set(1, 0.62, 1); group.add(dome);
+      const p = pillMesh(ROWCOL[r]); p.position.set(x, 0.24, z); p.rotation.y = (r % 2 ? 0.5 : -0.4) + c * 0.07; group.add(p);
+      cells.push({ r, c, x, z, pill: p, glow, home: p.position.clone(), state: "in", t: 0, wob: 0 });
+    }
+  }
+  scene.add(new T.HemisphereLight(0xdfe7ff, 0x1a2030, 0.75));
+  const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(4, 9, 6); scene.add(key);
+  const rim = new T.PointLight(0x9db1ff, 1.4, 30); rim.position.set(-6, 3, -4); scene.add(rim);
+  const warm = new T.PointLight(0xff6b5e, 0, 8); warm.position.set(0, 2, 0); group.add(warm);
+
+  function size() {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h, false); cam.aspect = w / h;
+    cam.position.z = w < 520 ? 12.5 : 10.4; cam.updateProjectionMatrix();
+  }
+  size(); new ResizeObserver(size).observe(host);
+
+  let mx = 0, my = 0;
+  host.addEventListener("pointermove", (e) => { const b = host.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - 0.5; my = (e.clientY - b.top) / b.height - 0.5; });
+
+  // Domino sequence: one brand runs short, other brands of that medicine wobble and some follow.
+  const rnd = SS.rng(26);
+  let phase = 0, clock = 0, row = 0;
+  const caption = document.getElementById("heroCaption");
+  function startCascade() {
+    row = Math.floor(rnd() * ROWS);
+    const rowCells = cells.filter((k) => k.r === row);
+    const first = rowCells[Math.floor(rnd() * COLS)];
+    first.state = "out"; first.t = 0;
+    let delay = 0.9;
+    rowCells.filter((k) => k !== first).forEach((k) => { k.wob = 1.4; if (rnd() < 0.45) { k.state = "queued"; k.t = -delay; delay += 0.55 + rnd() * 0.5; } });
+    // the occasional jump to another medicine shows the weaker cross-medicine link
+    if (rnd() < 0.25) { const o = cells.filter((k) => k.r !== row); const k = o[Math.floor(rnd() * o.length)]; k.state = "queued"; k.t = -delay - 0.6; }
+    if (caption) caption.textContent = "One brand runs short. Its sister brands feel the pull.";
+  }
+  function refill() { cells.forEach((k) => { if (k.state !== "in") { k.state = "back"; k.t = 0; } }); if (caption) caption.textContent = "Stock returns. The next shortage is already forming."; }
+
+  if (SS.reduced) { // a still frame: one row mid-domino
+    [cells[5], cells[7]].forEach((k) => { k.pill.position.y = 1.6; k.pill.visible = false; k.glow.material.opacity = 0.55; });
+    renderer.render(scene, cam);
+    return;
+  }
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+    if (phase === 0 && clock > 1.2) { startCascade(); phase = 1; clock = 0; }
+    else if (phase === 1 && clock > 5.2) { refill(); phase = 2; clock = 0; }
+    else if (phase === 2 && clock > 2.2) { phase = 0; clock = 0; }
+    let hot = 0;
+    cells.forEach((k) => {
+      k.t += dt;
+      if (k.state === "queued" && k.t >= 0) { k.state = "out"; k.t = 0; }
+      if (k.state === "out") {
+        const u = Math.min(1, k.t / 0.9);
+        k.pill.position.y = k.home.y + u * u * 2.6; k.pill.rotation.z = u * 2.4;
+        k.pill.scale.setScalar(1 - u * 0.85);
+        k.glow.material.opacity = Math.min(0.6, k.t * 1.2); hot += 1;
+      } else if (k.state === "back") {
+        const u = Math.min(1, k.t / 0.7);
+        k.pill.position.y = k.home.y + (1 - u) * 2.2; k.pill.rotation.z = (1 - u) * 1.5; k.pill.scale.setScalar(0.15 + 0.85 * u);
+        k.glow.material.opacity = Math.max(0, 0.6 - k.t); if (u >= 1) k.state = "in";
+      } else {
+        if (k.wob > 0) { k.wob = Math.max(0, k.wob - dt); k.pill.rotation.x = Math.sin(k.wob * 22) * 0.18 * k.wob; }
+      }
+    });
+    warm.intensity += ((hot ? 1.2 : 0) - warm.intensity) * 0.05;
+    group.rotation.y += ((-0.32 + mx * 0.35) - group.rotation.y) * 0.04;
+    group.rotation.x += ((-0.08 + my * 0.15) - group.rotation.x) * 0.04;
+    renderer.render(scene, cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+</script>
+
+</main>
+<footer class="foot"><div class="wrap">
+<span>Data: TGA Medicine Shortage Reports Database, exported 15 October 2026. Not medical advice; talk to your pharmacist or doctor before changing any medicine.</span>
+<span>ShortageShield · Reihaneh Rahmati · Optimise 26</span>
+</div></footer>
+</body>
+</html>

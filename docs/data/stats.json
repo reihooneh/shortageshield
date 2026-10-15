@@ -1,0 +1,32 @@
+{
+ "export_date": "15 October 2026",
+ "reports_since_2019": 7512,
+ "medicines_affected_since_2019": 863,
+ "current": 434,
+ "anticipated": 81,
+ "current_critical": 43,
+ "current_unavailable": 246,
+ "discontinued_records": 1787,
+ "suppliers": 189,
+ "per_year": {
+  "2019": 1008,
+  "2020": 1142,
+  "2021": 903,
+  "2022": 981,
+  "2023": 1124,
+  "2024": 959,
+  "2025": 850
+ },
+ "reasons_since_2019": {
+  "Manufacturing": 4648,
+  "Unexpected increase in consumer demand": 1145,
+  "Other": 683,
+  "Transport / Logistic issues / Storage capacity issues": 478,
+  "Commercial Changes / Commercial viability": 261,
+  "Unexpected increase in demand due to other sponsors unable to supply": 261,
+  "Product recall": 18,
+  "Seasonal depletion of stock": 18
+ },
+ "manufacturing_share": 0.6187433439829606,
+ "median_days": 57
+}

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Risk Radar · ShortageShield</title>
+<meta name="description" content="Chance each Australian medicine starts a new shortage in the next six months, with the reasons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/* Layout concept: a pharmacy dispensary at night. Foil-blister motifs, availability labels as
+   the semantic system, one lilac-blue "foil" accent; data set in mono like an ARTG listing. */
+:root {
+  --bg: #0d1117;
+  --bg-2: #121823;
+  --panel: #161e2b;
+  --panel-2: #1c2636;
+  --line: #273347;
+  --line-2: #33425a;
+  --fg: #e7ecf4;
+  --fg-2: #a9b4c6;
+  --fg-3: #7d8aa1;
+  --accent: #9db1ff;
+  --accent-ink: #0d1117;
+  --accent-soft: rgba(157, 177, 255, .14);
+  --ok: #46c39b;
+  --warn: #f0b04a;
+  --bad: #ff6b5e;
+  --ok-soft: rgba(70, 195, 155, .15);
+  --warn-soft: rgba(240, 176, 74, .16);
+  --bad-soft: rgba(255, 107, 94, .16);
+  --foil-1: #c9d3e3;
+  --foil-2: #8b97ab;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r: 14px;
+  --wrap: 1200px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f5f9; --bg-2: #e9edf4; --panel: #ffffff; --panel-2: #f6f8fc; --line: #d9dfea; --line-2: #c4ccdb;
+    --fg: #121826; --fg-2: #445064; --fg-3: #66728a; --accent: #3e55d6; --accent-ink: #ffffff; --accent-soft: rgba(62, 85, 214, .1);
+    --ok: #12825f; --warn: #a96500; --bad: #c8372b; --ok-soft: rgba(18, 130, 95, .11); --warn-soft: rgba(200, 120, 0, .12); --bad-soft: rgba(200, 55, 43, .1);
+    --foil-1: #8d99ad; --foil-2: #5e6a80; --shadow: 0 16px 40px rgba(20, 30, 60, .12);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f5f9; --bg-2: #e9edf4; --panel: #ffffff; --panel-2: #f6f8fc; --line: #d9dfea; --line-2: #c4ccdb;
+  --fg: #121826; --fg-2: #445064; --fg-3: #66728a; --accent: #3e55d6; --accent-ink: #ffffff; --accent-soft: rgba(62, 85, 214, .1);
+  --ok: #12825f; --warn: #a96500; --bad: #c8372b; --ok-soft: rgba(18, 130, 95, .11); --warn-soft: rgba(200, 120, 0, .12); --bad-soft: rgba(200, 55, 43, .1);
+  --foil-1: #8d99ad; --foil-2: #5e6a80; --shadow: 0 16px 40px rgba(20, 30, 60, .12);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -.015em; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 4.4rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 650; }
+h3 { font-size: 1.15rem; font-weight: 650; letter-spacing: 0; }
+p { margin: 0; }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lede { font-size: 1.15rem; color: var(--fg-2); max-width: 60ch; }
+.muted { color: var(--fg-2); }
+.small { font-size: .875rem; }
+.eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 18px; height: 62px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 1.12rem; flex: none; }
+.mark { width: 26px; height: 26px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 3px; border-radius: 7px; background: linear-gradient(140deg, var(--foil-1), var(--foil-2)); }
+.mark i { border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--accent); }
+.mark i:nth-child(4) { background: var(--bg); box-shadow: inset 0 0 0 2px var(--bad); opacity: .9; }
+.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--fg-2); text-decoration: none; font-size: .9rem; padding: 7px 11px; border-radius: 999px; white-space: nowrap; }
+.nav a:hover { color: var(--fg); background: var(--panel); }
+.nav a[aria-current="page"] { color: var(--fg); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.theme-btn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--fg-2); cursor: pointer; display: grid; place-items: center; }
+.theme-btn:hover { color: var(--fg); }
+@media (max-width: 760px) {
+  .top .wrap { height: auto; flex-wrap: wrap; gap: 6px 12px; padding-block: 10px; }
+  .nav { order: 3; flex-basis: 100%; }
+  .brand { flex: 1; }
+}
+
+/* sections */
+main { display: block; }
+.section { padding-block: clamp(48px, 7vw, 88px); }
+.section + .section { border-top: 1px solid var(--line); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.grid { display: grid; gap: 18px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 960px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .g2, .g4 { grid-template-columns: 1fr; } }
+.page-head { padding-block: 44px 28px; display: flex; flex-direction: column; gap: 14px; }
+.page-head h1 { font-size: clamp(2rem, 4.2vw, 3.2rem); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
+.panel.flat { background: transparent; }
+.kpi { display: flex; flex-direction: column; gap: 6px; }
+.kpi .v { font-family: var(--display); font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--fg-2); font-size: .92rem; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid var(--line-2); color: var(--fg); background: var(--panel); cursor: pointer; font-family: var(--body); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.sm { padding: 7px 12px; font-size: .85rem; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; background: var(--panel-2); color: var(--fg-2); border: 1px solid var(--line); }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.chip.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.chip.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+.chip.plain::before { display: none; }
+
+/* forms */
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--fg-2); min-width: 0; }
+input[type=search], select, input[type=text] {
+  font: inherit; font-size: .95rem; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; min-width: 0; width: 100%;
+}
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.range-v { font-family: var(--mono); color: var(--fg); font-size: .9rem; }
+
+/* footer */
+.foot { border-top: 1px solid var(--line); padding-block: 30px 40px; color: var(--fg-3); font-size: .85rem; }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+
+/* charts */
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--fg-3); font-family: var(--mono); font-size: 11px; }
+.chart .ax { stroke: var(--line-2); stroke-width: 1; }
+.chart .gr { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--fg-2); }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.scroll-x { overflow-x: auto; }
+
+/* risk bar */
+.rbar { position: relative; height: 10px; border-radius: 6px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+.rbar .f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+.rbar .ci { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--fg-2); border-right: 2px solid var(--fg-2); opacity: .55; }
+
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; color: var(--fg-2); }
+.note { font-size: .82rem; color: var(--fg-3); }
+.tag-sim { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--warn); border: 1px dashed var(--warn); border-radius: 6px; padding: 2px 7px; }
+canvas.three { display: block; width: 100%; height: 100%; touch-action: none; }
+.fade-in { animation: fi .6s ease both; }
+@keyframes fi { from { opacity: .001; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } * { scroll-behavior: auto !important; } }
+</style>
+<script>/* Shared helpers: theme toggle, data loading, formatting, tiny SVG chart kit. */
+(function () {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("ss-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  window.SS = window.SS || {};
+  const SS = window.SS;
+
+  SS.isDark = () => {
+    const t = root.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return !window.matchMedia("(prefers-color-scheme: light)").matches;
+  };
+  SS.css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  SS.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  SS.onTheme = [];
+  document.addEventListener("DOMContentLoaded", () => {
+    const b = document.getElementById("themeBtn");
+    if (b) {
+      const paint = () => { b.innerHTML = SS.isDark() ? "&#9790;" : "&#9728;"; b.setAttribute("aria-label", SS.isDark() ? "Switch to light theme" : "Switch to dark theme"); };
+      paint();
+      b.addEventListener("click", () => {
+        const next = SS.isDark() ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("ss-theme", next); } catch (e) {}
+        paint(); SS.onTheme.forEach((f) => f());
+      });
+    }
+    window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => SS.onTheme.forEach((f) => f()));
+  });
+
+  const cache = {};
+  SS.load = (name) => cache[name] || (cache[name] = fetch("data/" + name + ".json").then((r) => {
+    if (!r.ok) throw new Error("Could not load " + name);
+    return r.json();
+  }));
+
+  SS.pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
+  SS.n = (x) => Number(x).toLocaleString("en-AU");
+  SS.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  SS.slug = (m) => m.replace(/ \+ /g, "~").replace(/ /g, "_").replace(/[^A-Za-z0-9._~-]/g, "");
+  SS.unslug = (s) => decodeURIComponent(s).replace(/~/g, " + ").replace(/_/g, " ");
+  SS.title = (m) => m.split(" + ").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" + ");
+  SS.riskColor = (r) => (r >= 0.6 ? SS.css("--bad") : r >= 0.3 ? SS.css("--warn") : SS.css("--ok"));
+  SS.riskClass = (r) => (r >= 0.6 ? "bad" : r >= 0.3 ? "warn" : "ok");
+  SS.riskWord = (r) => (r >= 0.6 ? "High" : r >= 0.3 ? "Medium" : "Low");
+  SS.bind = (obj) => {
+    document.querySelectorAll("[data-k]").forEach((el) => {
+      const path = el.getAttribute("data-k").split(".");
+      let v = obj; for (const p of path) v = v == null ? v : v[p];
+      if (v == null) return;
+      const fmt = el.getAttribute("data-fmt");
+      el.textContent = fmt === "pct" ? SS.pct(v) : fmt === "pct1" ? SS.pct(v, 1) : fmt === "x" ? v.toFixed(1) + "×" : fmt === "x2" ? v.toFixed(2) + "×" : fmt === "d2" ? v.toFixed(2) : fmt === "d3" ? v.toFixed(3) : typeof v === "number" ? SS.n(v) : v;
+    });
+  };
+
+  // Seeded random numbers so simulations are repeatable
+  SS.rng = (seed) => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; }; };
+
+  // ---- tiny SVG chart kit
+  const NS = "http://www.w3.org/2000/svg";
+  SS.svg = (w, h, cls = "chart") => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("class", cls); s.setAttribute("role", "img"); return s; };
+  SS.el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  SS.text = (parent, x, y, str, attrs = {}) => { const t = SS.el("text", Object.assign({ x, y }, attrs), parent); t.textContent = str; return t; };
+
+  /* Line chart. series: [{name, color, pts:[[x,y]...], dash}] */
+  SS.lineChart = (host, { series, x0, x1, y0, y1, xticks, yticks, xfmt, yfmt, w = 720, h = 300, label }) => {
+    host.innerHTML = "";
+    const m = { l: 52, r: 18, t: 14, b: 34 };
+    const s = SS.svg(w, h); if (label) s.setAttribute("aria-label", label);
+    const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (w - m.l - m.r);
+    const Y = (y) => h - m.b - ((y - y0) / (y1 - y0)) * (h - m.t - m.b);
+    yticks.forEach((v) => { SS.el("line", { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v), class: "gr" }, s); SS.text(s, m.l - 8, Y(v) + 4, yfmt ? yfmt(v) : v, { "text-anchor": "end" }); });
+    xticks.forEach((v) => SS.text(s, X(v), h - m.b + 18, xfmt ? xfmt(v) : v, { "text-anchor": "middle" }));
+    SS.el("line", { x1: m.l, x2: w - m.r, y1: h - m.b, y2: h - m.b, class: "ax" }, s);
+    series.forEach((se) => {
+      const d = se.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+      if (se.area) {
+        const a = d + ` L${X(se.pts[se.pts.length - 1][0]).toFixed(1)} ${Y(y0)} L${X(se.pts[0][0]).toFixed(1)} ${Y(y0)} Z`;
+        SS.el("path", { d: a, style: `fill:${se.color}`, opacity: 0.12 }, s);
+      }
+      SS.el("path", { d, fill: "none", style: `stroke:${se.color}`, "stroke-width": se.width || 2.4, "stroke-dasharray": se.dash || "none", "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+      if (se.dots) se.pts.forEach((p) => SS.el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.4, style: `fill:${se.color}` }, s));
+      const last = se.pts[se.pts.length - 1];
+      if (se.end) SS.el("circle", { cx: X(last[0]), cy: Y(last[1]), r: 4.5, style: `fill:${se.color};stroke:var(--panel)`, "stroke-width": 2 }, s);
+    });
+    host.appendChild(s);
+    return { s, X, Y };
+  };
+
+  SS.nav = (page) => {
+    const items = [["index.html", "Overview"], ["radar.html", "Risk Radar"], ["domino.html", "Domino Lab"], ["planner.html", "Response Planner"], ["evidence.html", "Evidence"], ["method.html", "Method"]];
+    return items.map(([h, t]) => `<a href="${h}"${h === page ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+  };
+})();
+</script>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html" aria-label="ShortageShield home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>ShortageShield</a>
+<nav class="nav" aria-label="Pages"><a href="index.html">Overview</a><a href="radar.html" aria-current="page">Risk Radar</a><a href="domino.html">Domino Lab</a><a href="planner.html">Response Planner</a><a href="evidence.html">Evidence</a><a href="method.html">Method</a></nav>
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme">&#9790;</button>
+</div></header>
+<main id="main">
+<style>
+  .controls { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  @media (max-width: 820px) { .controls { grid-template-columns: 1fr 1fr; } .controls .f:first-child { grid-column: 1 / -1; } }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; padding-bottom: 60px; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .list { display: flex; flex-direction: column; }
+  .item { display: grid; grid-template-columns: 34px minmax(0, 1fr) 150px 64px; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; color: inherit; font: inherit; text-align: left; width: 100%; }
+  .item:hover { background: var(--panel-2); }
+  .item[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .item .rank { font-family: var(--mono); color: var(--fg-3); font-size: .8rem; }
+  .item .nm { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .item .sub { color: var(--fg-3); font-size: .8rem; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .item .pc { font-family: var(--mono); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .item { grid-template-columns: 26px minmax(0, 1fr) 58px; } .item .rb { grid-column: 2 / -1; grid-row: 2; } }
+  .detail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 78px); }
+  @media (max-width: 980px) { .detail { position: static; } }
+  .dhead { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .gauge { font-family: var(--display); font-size: 3.4rem; font-weight: 750; line-height: 1; }
+  .why { display: flex; flex-direction: column; gap: 8px; }
+  .why-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 10px; align-items: center; font-size: .86rem; }
+  .why-bar { position: relative; height: 12px; background: var(--panel-2); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+  .why-bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line-2); }
+  .why-bar span { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+  .brands { display: flex; flex-direction: column; gap: 6px; }
+  .brand-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .88rem; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+  .spark { height: 64px; }
+  .cur { font-size: .85rem; display: flex; flex-direction: column; gap: 8px; }
+  .cur .c { padding: 10px 12px; border-radius: 10px; background: var(--panel-2); display: flex; flex-direction: column; gap: 4px; }
+  .more { padding: 14px; display: flex; justify-content: center; }
+</style>
+
+<section class="wrap page-head">
+  <span class="eyebrow">Risk Radar · next 6 months from 15 October 2026</span>
+  <h1>Which medicines are likely to run short next?</h1>
+  <p class="lede">Each score is the chance that a new shortage report starts for that medicine in the next six months. The bar shows the range across 30 re-trained models. Pick a medicine to see why it scored the way it did.</p>
+</section>
+
+<section class="wrap" style="padding-bottom:18px">
+  <div class="panel controls">
+    <label class="f">Search a medicine<input type="search" id="q" placeholder="e.g. amoxicillin, sertraline, insulin" autocomplete="off"></label>
+    <label class="f">Group<select id="grp"><option value="">All groups</option></select></label>
+    <label class="f">Form<select id="form"><option value="">All forms</option></select></label>
+    <label class="f">Show<select id="show"><option value="all">All medicines</option><option value="short">Short right now</option><option value="calm">Not short right now</option></select></label>
+  </div>
+</section>
+
+<section class="wrap layout">
+  <div class="panel" style="padding:0;overflow:hidden">
+    <div class="row" style="justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)">
+      <span class="small muted" id="count">Loading…</span>
+      <span class="legend"><span><i style="background:var(--bad)"></i>60%+</span><span><i style="background:var(--warn)"></i>30–60%</span><span><i style="background:var(--ok)"></i>under 30%</span></span>
+    </div>
+    <div class="list" id="list" role="listbox" aria-label="Medicines ranked by risk"></div>
+    <div class="more"><button class="btn sm" id="moreBtn" type="button">Show 40 more</button></div>
+  </div>
+  <aside class="panel detail stack" id="detail" aria-live="polite" style="gap:20px"></aside>
+</section>
+
+<script>
+(async function () {
+  const [risk, mol] = await Promise.all([SS.load("risk"), SS.load("molecules")]);
+  const items = risk.items;
+  const $ = (id) => document.getElementById(id);
+  const groups = [...new Set(items.map((d) => d.class).filter(Boolean))].sort();
+  groups.forEach((g) => $("grp").insertAdjacentHTML("beforeend", `<option>${SS.esc(g)}</option>`));
+  [...new Set(items.map((d) => d.form))].sort().forEach((f) => $("form").insertAdjacentHTML("beforeend", `<option>${SS.esc(f)}</option>`));
+  let shown = 40, selected = null;
+  const rankOf = new Map(items.map((d, i) => [d.molecule, i + 1]));
+
+  function filtered() {
+    const q = $("q").value.trim().toLowerCase(), g = $("grp").value, f = $("form").value, sh = $("show").value;
+    return items.filter((d) => (!q || d.molecule.includes(q) || (d.class || "").toLowerCase().includes(q)) && (!g || d.class === g) && (!f || d.form === f)
+      && (sh === "all" || (sh === "short" ? d.active > 0 : d.active === 0)));
+  }
+  function rbar(d) {
+    return `<div class="rbar" aria-hidden="true"><span class="f" style="width:${(d.risk * 100).toFixed(1)}%;background:${SS.riskColor(d.risk)}"></span><span class="ci" style="left:${(d.lo * 100).toFixed(1)}%;width:${((d.hi - d.lo) * 100).toFixed(1)}%"></span></div>`;
+  }
+  function renderList() {
+    const f = filtered();
+    $("count").textContent = `${SS.n(f.length)} medicine${f.length === 1 ? "" : "s"}`;
+    $("list").innerHTML = f.slice(0, shown).map((d) => `<button class="item" role="option" type="button" data-m="${SS.esc(d.molecule)}" aria-selected="${d.molecule === selected}">
+      <span class="rank">${rankOf.get(d.molecule)}</span>
+      <span style="min-width:0"><span class="nm">${SS.esc(SS.title(d.molecule))}</span><span class="sub">${d.class ? `<span>${SS.esc(d.class)}</span>` : ""}<span>${SS.esc(d.form)}</span>${d.active ? `<span style="color:var(--bad)">${d.active} short now</span>` : ""}</span></span>
+      <span class="rb">${rbar(d)}</span><span class="pc">${SS.pct(d.risk)}</span></button>`).join("") || `<p style="padding:24px" class="muted">No medicine matches. Try a shorter name, or set the filters back to “All”.</p>`;
+    $("moreBtn").hidden = f.length <= shown;
+  }
+  function spark(hist, quarters) {
+    const w = 420, h = 70, n = hist.length, max = Math.max(4, ...hist);
+    const s = SS.svg(w, h, "chart spark"); s.setAttribute("aria-label", "Shortage reports per quarter since 2019");
+    const bw = w / n;
+    hist.forEach((v, i) => { const bh = (v / max) * (h - 16); SS.el("rect", { x: i * bw + 1, y: h - 14 - bh, width: Math.max(1, bw - 2), height: Math.max(v ? 2 : 0, bh), rx: 1.5, style: `fill:${i >= n - 4 ? "var(--accent)" : "var(--fg-3)"}`, opacity: i >= n - 4 ? 1 : 0.55 }, s); });
+    SS.text(s, 0, h - 2, quarters[0].replace("Q", " Q"), {}); SS.text(s, w, h - 2, quarters[n - 1].replace("Q", " Q"), { "text-anchor": "end" });
+    return s;
+  }
+  function renderDetail(m) {
+    const d = items.find((x) => x.molecule === m); const info = mol.m[m] || { hist: [], brands: [], current: [] };
+    selected = m;
+    const maxAbs = Math.max(0.4, ...d.why.map((w) => Math.abs(w.v)));
+    const live = info.brands.filter((b) => !b.gone);
+    $("detail").innerHTML = `
+      <div class="dhead"><div class="stack" style="gap:6px"><span class="eyebrow">${SS.esc(d.class || "No common substitute group")} · ${SS.esc(d.form)}</span><h2 style="font-size:1.7rem">${SS.esc(SS.title(m))}</h2></div>
+        <div style="text-align:right"><div class="gauge" style="color:${SS.riskColor(d.risk)}">${SS.pct(d.risk)}</div><div class="small muted">range ${SS.pct(d.lo)}–${SS.pct(d.hi)}</div></div></div>
+      <div>${rbar(d)}</div>
+      <div class="row small"><span class="chip ${SS.riskClass(d.risk)}">${SS.riskWord(d.risk)} risk</span>${d.active ? `<span class="chip bad">${d.active} product${d.active > 1 ? "s" : ""} short now</span>` : `<span class="chip ok">No current shortage</span>`}<span class="chip plain">${d.n12} reports in the last 12 months</span></div>
+      <div class="stack" style="gap:10px"><h3>Why this score</h3><p class="note">Each bar shows how much one signal pushed the risk up (right, red) or down (left, green) compared with an average medicine.</p>
+        <div class="why">${d.why.map((w) => { const pct = (Math.abs(w.v) / maxAbs) * 50; const up = w.v > 0;
+          const fx = fmtX(w); return `<div class="why-row"><span>${SS.esc(w.f)}${fx ? ` <span class="mono muted">(${SS.esc(fx)})</span>` : ""}</span><div class="why-bar"><span style="${up ? "left:50%" : `left:${50 - pct}%`};width:${pct}%;background:${up ? "var(--bad)" : "var(--ok)"}"></span></div></div>`; }).join("")}</div></div>
+      <div class="stack" style="gap:8px"><h3>Shortage reports per quarter</h3><div id="sp"></div></div>
+      <div class="stack" style="gap:8px"><h3>Suppliers on record</h3><div class="brands">${live.slice(0, 8).map((b) => `<div class="brand-row"><span>${SS.esc(b.sponsor)} <span class="muted">· ${b.products} product${b.products > 1 ? "s" : ""}</span></span>${b.short_now ? '<span class="chip bad">Short now</span>' : b.anticipated ? '<span class="chip warn">Shortage expected</span>' : '<span class="chip ok">Supplying</span>'}</div>`).join("") || '<p class="muted small">No active supplier on record.</p>'}
+        ${live.length > 8 ? `<p class="note">and ${live.length - 8} more</p>` : ""}${info.brands.length > live.length ? `<p class="note">${info.brands.length - live.length} supplier${info.brands.length - live.length > 1 ? "s have" : " has"} left the market.</p>` : ""}</div></div>
+      ${info.current.length ? `<div class="stack" style="gap:8px"><h3>Current shortages</h3><div class="cur">${info.current.slice(0, 4).map((c) => `<div class="c"><b>${SS.esc(c.name)}</b>
+        <span class="muted">${SS.esc(c.reason)} · ${SS.esc(c.availability || "")} · started ${SS.esc(fmtDate(c.start))}</span>
+        <span>Supplier expects it to end <b>${c.sponsor_end ? SS.esc(fmtDate(c.sponsor_end)) : "unknown"}</b>${c.model_remaining_median != null ? `. Shortages like this usually last about <b>${c.model_remaining_median} more days</b>` : ""}.</span>
+        ${c.action ? `<span class="note">${SS.esc(c.action)}</span>` : ""}</div>`).join("")}</div></div>` : ""}
+      <a class="btn sm" href="domino.html#${SS.slug(m)}">Run a domino test for this medicine →</a>`;
+    $("sp").appendChild(spark(info.hist, mol.quarters));
+    document.querySelectorAll(".item").forEach((b) => b.setAttribute("aria-selected", b.dataset.m === m));
+  }
+  function fmtX(w) {
+    if (/how recent|across all medicines/.test(w.f)) return /across/.test(w.f) ? SS.n(w.x) + " reports" : "";
+    if (/time since/.test(w.f)) return w.x >= 3650 ? "never" : w.x + " days";
+    if (/how long past/.test(w.f)) return w.x < 0 ? "none finished" : w.x + " days";
+    if (/past |share of/.test(w.f) && w.x <= 1) return SS.pct(w.x);
+    if (/record$/.test(w.f) && w.x < 5) return Number(w.x).toFixed(2) + " per product";
+    if (/form:|combination|has common/.test(w.f)) return w.x ? "yes" : "no";
+    return SS.n(w.x);
+  }
+  function fmtDate(s) { const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); }
+
+  ["q", "grp", "form", "show"].forEach((id) => $(id).addEventListener("input", () => { shown = 40; renderList(); }));
+  $("moreBtn").addEventListener("click", () => { shown += 40; renderList(); });
+  $("list").addEventListener("click", (e) => { const b = e.target.closest(".item"); if (b) { renderDetail(b.dataset.m); if (innerWidth < 980) $("detail").scrollIntoView({ behavior: SS.reduced ? "auto" : "smooth" }); } });
+  renderList();
+  renderDetail(items[0].molecule);
+})().catch((e) => { document.getElementById("count").textContent = "Could not load the data. Refresh the page to try again."; console.error(e); });
+</script>
+
+</main>
+<footer class="foot"><div class="wrap">
+<span>Data: TGA Medicine Shortage Reports Database, exported 15 October 2026. Not medical advice; talk to your pharmacist or doctor before changing any medicine.</span>
+<span>ShortageShield · Reihaneh Rahmati · Optimise 26</span>
+</div></footer>
+</body>
+</html>

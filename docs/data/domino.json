@@ -1,0 +1,228 @@
+{
+ "cascade_reason_records": 261,
+ "cascade_reason_share_with_prior_other_supplier": 0.6628352490421456,
+ "other_reason_share_with_prior_other_supplier": 0.4536152796725784,
+ "same_molecule": {
+  "after_shortage": 0.39446640316205533,
+  "any_month": 0.24879055207740466,
+  "lift": 1.5855361060468545,
+  "lift_90ci": [
+   1.478337474874075,
+   1.6879542032943753
+  ],
+  "triggers": 6325
+ },
+ "same_group": {
+  "after_shortage": 0.7815384615384615,
+  "any_month": 0.7316903369534948,
+  "lift": 1.0681273512405767,
+  "triggers": 2600
+ },
+ "per_class": {
+  "Statins": {
+   "cond": 0.9029126213592233,
+   "base": 0.9380952380952381,
+   "triggers": 103
+  },
+  "Statin + ezetimibe": {
+   "cond": 0.8953488372093024,
+   "base": 0.7886904761904762,
+   "triggers": 86
+  },
+  "Angiotensin receptor blockers": {
+   "cond": 0.9238095238095239,
+   "base": 0.875,
+   "triggers": 105
+  },
+  "ARB + diuretic": {
+   "cond": 0.9065420560747663,
+   "base": 0.9023809523809524,
+   "triggers": 107
+  },
+  "ARB + calcium channel blocker": {
+   "cond": 0.746268656716418,
+   "base": 0.819047619047619,
+   "triggers": 67
+  },
+  "ACE inhibitors": {
+   "cond": 0.9758064516129032,
+   "base": 0.96875,
+   "triggers": 124
+  },
+  "Calcium channel blockers": {
+   "cond": 0.5405405405405406,
+   "base": 0.5416666666666666,
+   "triggers": 37
+  },
+  "Beta blockers": {
+   "cond": 0.9714285714285714,
+   "base": 0.9623015873015873,
+   "triggers": 105
+  },
+  "Proton pump inhibitors": {
+   "cond": 0.9411764705882353,
+   "base": 0.9047619047619048,
+   "triggers": 119
+  },
+  "H2 blockers": {
+   "cond": 0.23333333333333334,
+   "base": 0.32142857142857145,
+   "triggers": 30
+  },
+  "SSRI antidepressants": {
+   "cond": 0.9609375,
+   "base": 0.9642857142857143,
+   "triggers": 128
+  },
+  "SNRI antidepressants": {
+   "cond": 0.6153846153846154,
+   "base": 0.5912698412698413,
+   "triggers": 39
+  },
+  "Tricyclic antidepressants": {
+   "cond": 0.875,
+   "base": 0.7523809523809524,
+   "triggers": 64
+  },
+  "Antipsychotics": {
+   "cond": 0.994535519125683,
+   "base": 0.9955357142857143,
+   "triggers": 183
+  },
+  "Gabapentinoids": {
+   "cond": 0.7076923076923077,
+   "base": 0.7261904761904762,
+   "triggers": 65
+  },
+  "ADHD medicines": {
+   "cond": 0.7166666666666667,
+   "base": 0.7351190476190477,
+   "triggers": 60
+  },
+  "Triptans (migraine)": {
+   "cond": 0.6545454545454545,
+   "base": 0.7476190476190476,
+   "triggers": 55
+  },
+  "PDE5 inhibitors": {
+   "cond": 0.4222222222222222,
+   "base": 0.4880952380952381,
+   "triggers": 45
+  },
+  "Anti-inflammatories (NSAIDs)": {
+   "cond": 0.91,
+   "base": 0.8452380952380952,
+   "triggers": 100
+  },
+  "Strong opioids": {
+   "cond": 0.8695652173913043,
+   "base": 0.8857142857142857,
+   "triggers": 92
+  },
+  "Penicillins": {
+   "cond": 0.9069767441860465,
+   "base": 0.7857142857142857,
+   "triggers": 86
+  },
+  "Oral cephalosporins": {
+   "cond": 0.5897435897435898,
+   "base": 0.5238095238095238,
+   "triggers": 39
+  },
+  "Macrolide antibiotics": {
+   "cond": 0.7307692307692307,
+   "base": 0.6458333333333334,
+   "triggers": 52
+  },
+  "Herpes antivirals": {
+   "cond": 0.7096774193548387,
+   "base": 0.6587301587301587,
+   "triggers": 62
+  },
+  "Local anaesthetics": {
+   "cond": 0.7419354838709677,
+   "base": 0.7380952380952381,
+   "triggers": 62
+  },
+  "Benzodiazepines": {
+   "cond": 0.6779661016949152,
+   "base": 0.7162698412698413,
+   "triggers": 59
+  },
+  "Dopamine agonists": {
+   "cond": 0.41935483870967744,
+   "base": 0.35119047619047616,
+   "triggers": 31
+  },
+  "Levodopa combinations": {
+   "cond": 0.625,
+   "base": 0.49206349206349204,
+   "triggers": 32
+  },
+  "Neuromuscular blockers": {
+   "cond": 0.48484848484848486,
+   "base": 0.5,
+   "triggers": 33
+  },
+  "Hormone replacement": {
+   "cond": 0.5365853658536586,
+   "base": 0.5059523809523809,
+   "triggers": 41
+  },
+  "Oral contraceptives": {
+   "cond": 0.7391304347826086,
+   "base": 0.7047619047619048,
+   "triggers": 46
+  },
+  "Antiemetics": {
+   "cond": 0.6730769230769231,
+   "base": 0.6666666666666666,
+   "triggers": 52
+  },
+  "Bisphosphonates": {
+   "cond": 0.5517241379310345,
+   "base": 0.5428571428571428,
+   "triggers": 29
+  },
+  "Azole antifungals": {
+   "cond": 0.6,
+   "base": 0.6964285714285714,
+   "triggers": 45
+  },
+  "Sulfonylureas": {
+   "cond": 0.42857142857142855,
+   "base": 0.4007936507936508,
+   "triggers": 21
+  },
+  "Platinum chemotherapy": {
+   "cond": 0.6216216216216216,
+   "base": 0.5833333333333334,
+   "triggers": 37
+  },
+  "Aromatase inhibitors": {
+   "cond": 0.45454545454545453,
+   "base": 0.36904761904761907,
+   "triggers": 22
+  },
+  "Iodinated contrast": {
+   "cond": 0.25,
+   "base": 0.4017857142857143,
+   "triggers": 28
+  },
+  "Dementia medicines": {
+   "cond": 0.3870967741935484,
+   "base": 0.4583333333333333,
+   "triggers": 31
+  },
+  "Heparins": {
+   "cond": 0.045454545454545456,
+   "base": 0.2976190476190476,
+   "triggers": 22
+  },
+  "Corticosteroids": {
+   "cond": 0.75,
+   "base": 0.7714285714285715,
+   "triggers": 56
+  }
+ }
+}

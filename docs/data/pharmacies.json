@@ -1,0 +1,378 @@
+{
+ "note": "Pharmacy stock and demand are SIMULATED. Locations are real Western Sydney town centres.",
+ "councils": [
+  {
+   "name": "Blacktown",
+   "lat": -33.765,
+   "lon": 150.875,
+   "irsd": 987.3,
+   "adults": 292031
+  },
+  {
+   "name": "Parramatta",
+   "lat": -33.795,
+   "lon": 151.035,
+   "irsd": 1029.5,
+   "adults": 203165
+  },
+  {
+   "name": "Cumberland",
+   "lat": -33.852,
+   "lon": 150.985,
+   "irsd": 903.6,
+   "adults": 180974
+  },
+  {
+   "name": "Penrith",
+   "lat": -33.755,
+   "lon": 150.7,
+   "irsd": 991.3,
+   "adults": 163441
+  },
+  {
+   "name": "Liverpool",
+   "lat": -33.94,
+   "lon": 150.85,
+   "irsd": 930.8,
+   "adults": 172146
+  },
+  {
+   "name": "Fairfield",
+   "lat": -33.87,
+   "lon": 150.905,
+   "irsd": 814.0,
+   "adults": 162567
+  },
+  {
+   "name": "Campbelltown",
+   "lat": -34.075,
+   "lon": 150.81,
+   "irsd": 947.5,
+   "adults": 131097
+  },
+  {
+   "name": "Camden",
+   "lat": -34.01,
+   "lon": 150.715,
+   "irsd": 1044.8,
+   "adults": 84727
+  },
+  {
+   "name": "The Hills",
+   "lat": -33.655,
+   "lon": 150.975,
+   "irsd": 1098.1,
+   "adults": 143381
+  },
+  {
+   "name": "Hawkesbury",
+   "lat": -33.56,
+   "lon": 150.8,
+   "irsd": 1025.9,
+   "adults": 51716
+  },
+  {
+   "name": "Blue Mountains",
+   "lat": -33.705,
+   "lon": 150.44,
+   "irsd": 1048.2,
+   "adults": 61699
+  },
+  {
+   "name": "Canterbury-Bankstown",
+   "lat": -33.925,
+   "lon": 151.055,
+   "irsd": 916.8,
+   "adults": 283937
+  },
+  {
+   "name": "Wollondilly",
+   "lat": -34.15,
+   "lon": 150.57,
+   "irsd": 1041.0,
+   "adults": 39992
+  }
+ ],
+ "pharmacies": [
+  {
+   "name": "Parramatta Station",
+   "lga": "Parramatta",
+   "lat": -33.8176,
+   "lon": 151.0034,
+   "irsd": 1029.5,
+   "type": "station"
+  },
+  {
+   "name": "Westfield Parramatta",
+   "lga": "Parramatta",
+   "lat": -33.817,
+   "lon": 151.004,
+   "irsd": 1029.5,
+   "type": "shopping"
+  },
+  {
+   "name": "Blacktown Station",
+   "lga": "Blacktown",
+   "lat": -33.769,
+   "lon": 150.9063,
+   "irsd": 987.3,
+   "type": "station"
+  },
+  {
+   "name": "Westpoint Blacktown",
+   "lga": "Blacktown",
+   "lat": -33.7697,
+   "lon": 150.908,
+   "irsd": 987.3,
+   "type": "shopping"
+  },
+  {
+   "name": "Mount Druitt Station",
+   "lga": "Blacktown",
+   "lat": -33.77,
+   "lon": 150.8197,
+   "irsd": 987.3,
+   "type": "station"
+  },
+  {
+   "name": "Westfield Mt Druitt",
+   "lga": "Blacktown",
+   "lat": -33.7685,
+   "lon": 150.82,
+   "irsd": 987.3,
+   "type": "shopping"
+  },
+  {
+   "name": "Seven Hills Station",
+   "lga": "Blacktown",
+   "lat": -33.7745,
+   "lon": 150.9363,
+   "irsd": 987.3,
+   "type": "station"
+  },
+  {
+   "name": "Rouse Hill Town Centre",
+   "lga": "Blacktown",
+   "lat": -33.683,
+   "lon": 150.923,
+   "irsd": 987.3,
+   "type": "shopping"
+  },
+  {
+   "name": "Penrith Station",
+   "lga": "Penrith",
+   "lat": -33.751,
+   "lon": 150.6942,
+   "irsd": 991.3,
+   "type": "station"
+  },
+  {
+   "name": "Westfield Penrith",
+   "lga": "Penrith",
+   "lat": -33.752,
+   "lon": 150.695,
+   "irsd": 991.3,
+   "type": "shopping"
+  },
+  {
+   "name": "St Marys Station",
+   "lga": "Penrith",
+   "lat": -33.7618,
+   "lon": 150.7745,
+   "irsd": 991.3,
+   "type": "station"
+  },
+  {
+   "name": "Liverpool Station",
+   "lga": "Liverpool",
+   "lat": -33.9254,
+   "lon": 150.9258,
+   "irsd": 930.8,
+   "type": "station"
+  },
+  {
+   "name": "Westfield Liverpool",
+   "lga": "Liverpool",
+   "lat": -33.918,
+   "lon": 150.923,
+   "irsd": 930.8,
+   "type": "shopping"
+  },
+  {
+   "name": "Carnes Hill Marketplace",
+   "lga": "Liverpool",
+   "lat": -33.938,
+   "lon": 150.85,
+   "irsd": 930.8,
+   "type": "shopping"
+  },
+  {
+   "name": "Leppington Station",
+   "lga": "Camden",
+   "lat": -33.9547,
+   "lon": 150.8095,
+   "irsd": 1044.8,
+   "type": "station"
+  },
+  {
+   "name": "Fairfield Station",
+   "lga": "Fairfield",
+   "lat": -33.8722,
+   "lon": 150.9561,
+   "irsd": 814.0,
+   "type": "station"
+  },
+  {
+   "name": "Cabramatta Station",
+   "lga": "Fairfield",
+   "lat": -33.8945,
+   "lon": 150.9356,
+   "irsd": 814.0,
+   "type": "station"
+  },
+  {
+   "name": "Stockland Wetherill Park",
+   "lga": "Fairfield",
+   "lat": -33.851,
+   "lon": 150.897,
+   "irsd": 814.0,
+   "type": "shopping"
+  },
+  {
+   "name": "Bankstown Station",
+   "lga": "Canterbury-Bankstown",
+   "lat": -33.9177,
+   "lon": 151.0349,
+   "irsd": 916.8,
+   "type": "station"
+  },
+  {
+   "name": "Bankstown Central",
+   "lga": "Canterbury-Bankstown",
+   "lat": -33.92,
+   "lon": 151.033,
+   "irsd": 916.8,
+   "type": "shopping"
+  },
+  {
+   "name": "Lakemba Station",
+   "lga": "Canterbury-Bankstown",
+   "lat": -33.9196,
+   "lon": 151.0756,
+   "irsd": 916.8,
+   "type": "station"
+  },
+  {
+   "name": "Roselands Shopping Centre",
+   "lga": "Canterbury-Bankstown",
+   "lat": -33.933,
+   "lon": 151.073,
+   "irsd": 916.8,
+   "type": "shopping"
+  },
+  {
+   "name": "Campbelltown Station",
+   "lga": "Campbelltown",
+   "lat": -34.0634,
+   "lon": 150.817,
+   "irsd": 947.5,
+   "type": "station"
+  },
+  {
+   "name": "Macarthur Square",
+   "lga": "Campbelltown",
+   "lat": -34.073,
+   "lon": 150.795,
+   "irsd": 947.5,
+   "type": "shopping"
+  },
+  {
+   "name": "Narellan Town Centre",
+   "lga": "Camden",
+   "lat": -34.042,
+   "lon": 150.735,
+   "irsd": 1044.8,
+   "type": "shopping"
+  },
+  {
+   "name": "Auburn Station",
+   "lga": "Cumberland",
+   "lat": -33.8493,
+   "lon": 151.0329,
+   "irsd": 903.6,
+   "type": "station"
+  },
+  {
+   "name": "Merrylands Station",
+   "lga": "Cumberland",
+   "lat": -33.8366,
+   "lon": 150.9926,
+   "irsd": 903.6,
+   "type": "station"
+  },
+  {
+   "name": "Stockland Merrylands",
+   "lga": "Cumberland",
+   "lat": -33.836,
+   "lon": 150.99,
+   "irsd": 903.6,
+   "type": "shopping"
+  },
+  {
+   "name": "Granville Station",
+   "lga": "Cumberland",
+   "lat": -33.8326,
+   "lon": 151.0122,
+   "irsd": 903.6,
+   "type": "station"
+  },
+  {
+   "name": "Castle Hill Station",
+   "lga": "The Hills",
+   "lat": -33.731,
+   "lon": 151.004,
+   "irsd": 1098.1,
+   "type": "station"
+  },
+  {
+   "name": "Castle Towers",
+   "lga": "The Hills",
+   "lat": -33.732,
+   "lon": 151.006,
+   "irsd": 1098.1,
+   "type": "shopping"
+  },
+  {
+   "name": "Windsor Station",
+   "lga": "Hawkesbury",
+   "lat": -33.6131,
+   "lon": 150.8146,
+   "irsd": 1025.9,
+   "type": "station"
+  },
+  {
+   "name": "Katoomba Station",
+   "lga": "Blue Mountains",
+   "lat": -33.7137,
+   "lon": 150.3118,
+   "irsd": 1048.2,
+   "type": "station"
+  },
+  {
+   "name": "Springwood Station",
+   "lga": "Blue Mountains",
+   "lat": -33.699,
+   "lon": 150.564,
+   "irsd": 1048.2,
+   "type": "station"
+  },
+  {
+   "name": "Picton Station",
+   "lga": "Wollondilly",
+   "lat": -34.17,
+   "lon": 150.611,
+   "irsd": 1041.0,
+   "type": "station"
+  }
+ ]
+}
