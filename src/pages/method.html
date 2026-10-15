@@ -1,0 +1,69 @@
+<!--TITLE:Method · ShortageShield-->
+<!--PAGE:method.html-->
+<!--DESC:How ShortageShield works: data, models, simulation, optimiser and limits.-->
+<style>
+  .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 980px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { display: flex; flex-direction: column; gap: 8px; }
+  .step .k { font-family: var(--mono); font-size: .74rem; color: var(--accent); letter-spacing: .1em; }
+  .prose { max-width: 70ch; display: flex; flex-direction: column; gap: 14px; color: var(--fg-2); }
+  .prose h3 { color: var(--fg); margin-top: 10px; }
+  .prose ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  code { font-family: var(--mono); font-size: .86em; background: var(--panel-2); padding: 1px 6px; border-radius: 6px; }
+</style>
+
+<section class="wrap page-head">
+  <span class="eyebrow">Method</span>
+  <h1>How ShortageShield works</h1>
+  <p class="lede">Five steps, from the TGA’s public shortage records to a plan for where stock should go. Every number on this site is produced by the code in the <code>pipeline</code> folder and can be re-run from the raw exports.</p>
+</section>
+
+<section class="wrap" style="padding-bottom:40px">
+  <div class="steps">
+    <div class="panel step"><span class="k">STEP 1 · DATA</span><h3>Clean the records</h3><p class="small muted">Both TGA exports (active and archived) are merged into one row per shortage episode. Ingredient names are reduced to the medicine itself, so “atorvastatin calcium trihydrate” and “atorvastatin calcium” count as one medicine.</p></div>
+    <div class="panel step"><span class="k">STEP 2 · RISK</span><h3>Predict the next shortage</h3><p class="small muted">A gradient-boosted tree model scores each medicine’s chance of a new shortage in the next six months, using only what was known at the time.</p></div>
+    <div class="panel step"><span class="k">STEP 3 · LENGTH</span><h3>Estimate how long</h3><p class="small muted">Kaplan–Meier survival analysis estimates how long shortages last for each cause, counting the ones still running.</p></div>
+    <div class="panel step"><span class="k">STEP 4 · SPREAD</span><h3>Measure the domino</h3><p class="small muted">How much more likely another brand is to run short after one does, with a bootstrap interval. This drives the Domino Lab simulation.</p></div>
+    <div class="panel step"><span class="k">STEP 5 · RESPONSE</span><h3>Plan the stock</h3><p class="small muted">A minimum-cost flow optimiser moves spare stock between pharmacies, and the safest substitute brands are suggested.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2 style="color:var(--fg)">The details</h2>
+    <h3>Data</h3>
+    <p>The TGA Medicine Shortage Reports Database, exported on 15 October 2026: the active report (current, anticipated, recently resolved and discontinued products) and the archived report (resolved shortages and older discontinuations). Each record gives the product, active ingredient, dosage form, supplier (sponsor), supply impact start and end dates, impact rating and the supplier’s stated reason. Reporting of shortages became mandatory in January 2019, so the model uses 2019 onwards.</p>
+    <h3>Risk model</h3>
+    <ul>
+      <li><b>Question:</b> for a medicine that has been short before, will a new shortage report start in the next 182 days?</li>
+      <li><b>Signals (36, counting each dosage form separately):</b> how often and how recently it was short, how many products are short right now, suppliers on record and suppliers that have left the market, each supplier’s recent shortage record, the mix of past causes, how long past shortages lasted, dosage form, whether substitutes are short, and overall shortage activity across all medicines.</li>
+      <li><b>No peeking:</b> each prediction uses only reports that started before its date.</li>
+      <li><b>Test:</b> trained on dates up to July 2023 (six-month outcomes ending December 2023), tested on ten quarterly dates from January 2024 to April 2026.</li>
+      <li><b>Range:</b> 30 bootstrap re-trainings give the 10th–90th percentile shown on each score.</li>
+      <li><b>Recalibration:</b> shortages became less frequent after 2023, so final scores are mapped to the 2024–2026 rate with Platt scaling.</li>
+      <li><b>Reasons:</b> SHAP values split each score into the push from each signal.</li>
+    </ul>
+    <h3>Domino Lab simulation</h3>
+    <p>For a chosen medicine, the six-month risk becomes a daily chance of a new shortage, shared between its suppliers in proportion to their recent shortage record. While any brand is short, every other brand’s daily chance is multiplied by a lift drawn from the measured 90% interval. Shortage lengths are drawn from the Kaplan–Meier curve. Each scenario runs 4,000 times, once with the chosen brand failing today and once without.</p>
+    <h3>Response Planner</h3>
+    <p>Locations are 35 real Western Sydney town centres (shopping centres and train stations) across 13 councils. Patient numbers scale with each council’s adult population; stock levels are random and can be re-drawn. The optimiser solves a minimum-cost flow: moving one patient-week of stock from a pharmacy with spare stock to one that would run out earns that pharmacy’s weight (1 plus a bonus for disadvantage, from the ABS SEIFA 2021 index) minus 0.02 per kilometre. It keeps moving stock until no move is worth making, within the courier distance limit.</p>
+    <h3>Limits</h3>
+    <ul>
+      <li>The records show shortages, not stock levels or patient numbers, so the planner uses simulated stock.</li>
+      <li>The model predicts recurrence for medicines that have been short before. A first-ever shortage is much harder to see coming.</li>
+      <li>Suppliers report the reason themselves, and “Other” or a vague reason is common.</li>
+      <li>The domino lift shows that shortages cluster. Part of that may be a shared cause, such as one ingredient factory supplying several brands, rather than switching alone.</li>
+      <li>Substitute groups are standard pharmacological classes. Only a prescriber or pharmacist can decide whether a switch suits a patient.</li>
+      <li>This is a decision-support prototype, not medical advice.</li>
+    </ul>
+    <h3>Privacy and access</h3>
+    <p>The site uses only public, product-level data and stores nothing about visitors. It works with a keyboard, follows the system light or dark theme, and stops all motion when the device asks for reduced motion.</p>
+    <h3>Sources</h3>
+    <ul>
+      <li>Therapeutic Goods Administration, <a href="https://apps.tga.gov.au/Prod/msi/search?shortagetype=All" target="_blank" rel="noopener">Medicine Shortage Reports Database</a>, exports of 15 October 2026.</li>
+      <li>Royal Australasian College of Physicians, <a href="https://www.racp.edu.au/news-and-events/media-releases/one-in-four-australians-are-struggling-to-access-medicines-doctors-say-new-rule-will-help-but-more-needed-to-address-shortages" target="_blank" rel="noopener">media release, 24 January 2025</a>.</li>
+      <li>Australian Bureau of Statistics, Census 2021 and SEIFA 2021 (Index of Relative Socio-economic Disadvantage) for the 13 Western Sydney councils.</li>
+    </ul>
+  </div>
+</section>

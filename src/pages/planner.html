@@ -1,0 +1,232 @@
+<!--TITLE:Response Planner · ShortageShield-->
+<!--PAGE:planner.html-->
+<!--DESC:Plan how to share limited medicine stock between Western Sydney pharmacies during a shortage.-->
+<!--THREE-->
+<style>
+  .plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 20px; align-items: start; padding-bottom: 40px; }
+  @media (max-width: 980px) { .plan { grid-template-columns: 1fr; } }
+  .ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ctl .full { grid-column: 1 / -1; }
+  .map { position: relative; aspect-ratio: 16 / 11; max-width: 100%; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); }
+  .map .labels { position: absolute; inset: 0; pointer-events: none; }
+  .mlbl { position: absolute; transform: translate(-50%, 14px); font-size: .66rem; color: var(--fg-2); text-shadow: 0 1px 2px var(--bg); font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; padding: 3px; background: var(--panel); }
+  .seg button { font: inherit; font-size: .85rem; border: 0; background: none; color: var(--fg-2); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .mapbar { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .maplegend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: .76rem; color: var(--fg-2); background: color-mix(in srgb, var(--panel) 80%, transparent); padding: 6px 10px; border-radius: 10px; }
+  .maplegend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .out { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .out { grid-template-columns: 1fr 1fr; } }
+  .out .panel { padding: 16px; }
+  .out .v { font-family: var(--display); font-size: 1.9rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  table.t { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  table.t th { text-align: left; font-weight: 600; color: var(--fg-3); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line-2); }
+  table.t td { padding: 9px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  table.t td.n { text-align: right; font-family: var(--mono); }
+  .subst { display: flex; flex-direction: column; gap: 8px; }
+  .sb { display: grid; grid-template-columns: minmax(0, 1fr) 120px 56px; gap: 10px; align-items: center; font-size: .86rem; }
+</style>
+
+<section class="wrap page-head">
+  <div class="row"><span class="eyebrow">Response Planner</span><span class="tag-sim">Simulated stock</span></div>
+  <h1>When a brand runs out, where should the remaining stock go?</h1>
+  <p class="lede">Choose a medicine and the brand that fails. Patients on that brand switch to other brands, so some pharmacies run out while others still have spare stock. The optimiser moves spare stock by courier to where it prevents the most missed doses, with extra weight for disadvantaged areas.</p>
+  <p class="note">Pharmacy locations are real Western Sydney town centres. Stock levels and patient numbers are simulated, because pharmacy stock data is not public. Brand risks come from the real model.</p>
+</section>
+
+<section class="wrap plan">
+  <div class="stack" style="gap:16px">
+    <div class="panel ctl">
+      <label class="f full">Medicine<select id="med"></select></label>
+      <label class="f full">Brand that runs out<select id="brand"></select></label>
+      <label class="f">Shortage length <span class="range-v" id="wV">8 weeks</span><input type="range" id="w" min="2" max="16" value="8"></label>
+      <label class="f">Courier distance limit <span class="range-v" id="kmV">15 km</span><input type="range" id="km" min="0" max="40" value="15"></label>
+      <label class="f">Priority for disadvantaged areas <span class="range-v" id="fV">Medium</span><input type="range" id="fair" min="0" max="2" step="1" value="1"></label>
+      <label class="f">Simulated stock<button class="btn sm" id="shuffle" type="button">New random stock levels</button></label>
+    </div>
+    <div class="panel stack" style="gap:10px">
+      <h3>Which brand should patients switch to?</h3>
+      <p class="note">Chance each remaining brand also runs short within 90 days, now that the failing brand is out. Switching patients to the brands least likely to fail next avoids starting the next domino.</p>
+      <div class="subst" id="subst"></div>
+    </div>
+  </div>
+  <div class="stack" style="gap:14px">
+    <div class="map" id="map" aria-label="3D map of Western Sydney with pharmacies as columns. Column height shows spare stock; colour shows whether patients miss doses.">
+      <div class="labels" id="mlabels"></div>
+      <div class="mapbar"><div class="seg" role="group" aria-label="Map view"><button type="button" id="vBefore" aria-pressed="false">Do nothing</button><button type="button" id="vAfter" aria-pressed="true">With the plan</button></div></div>
+      <div class="maplegend"><span><i style="background:var(--bad)"></i>patients miss doses</span><span><i style="background:var(--ok)"></i>covered</span><span><i style="background:var(--accent)"></i>sends spare stock</span></div>
+    </div>
+    <div class="out">
+      <div class="panel"><span class="small muted">Missed patient-weeks, do nothing</span><div class="v" id="o1">–</div></div>
+      <div class="panel"><span class="small muted">With the plan</span><div class="v" id="o2" style="color:var(--ok)">–</div></div>
+      <div class="panel"><span class="small muted">Fewer missed doses</span><div class="v" id="o3">–</div></div>
+      <div class="panel"><span class="small muted">Courier transfers</span><div class="v" id="o4">–</div><span class="note" id="o4b"></span></div>
+    </div>
+    <p class="note" id="oNote"></p>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:60px">
+  <div class="panel stack" style="gap:12px">
+    <h3>The transfer plan</h3>
+    <div class="scroll-x"><table class="t" id="tbl"></table></div>
+    <p class="note">A patient-week is one patient’s supply for one week. The optimiser is a minimum-cost flow: every unit moved earns the weight of the pharmacy it reaches (higher in disadvantaged areas, measured by the 2021 SEIFA index) minus a small cost per kilometre, and it stops when no move is worth making.</p>
+  </div>
+</section>
+
+<script>
+(async function () {
+  const [risk, mol, dom, ph] = await Promise.all([SS.load("risk"), SS.load("molecules"), SS.load("domino"), SS.load("pharmacies")]);
+  const $ = (id) => document.getElementById(id);
+  const sm = dom.same_molecule, L = sm.lift;
+  const meds = risk.items.filter((d) => (mol.m[d.molecule]?.brands || []).filter((b) => !b.gone).length >= 3).slice(0, 150);
+  meds.forEach((d) => $("med").insertAdjacentHTML("beforeend", `<option value="${SS.esc(d.molecule)}">${SS.esc(SS.title(d.molecule))}</option>`));
+  $("med").value = (meds.find((d) => d.molecule === "amoxicillin") || meds[0]).molecule;
+  const short = (s) => s.replace(/ Pty Ltd| Pty\. Ltd\.| PTY LTD| Australia| Pharmaceuticals| Pharma| Healthcare/gi, "").trim();
+  let seed = 7, view = "after";
+  const P = ph.pharmacies;
+  const km = (a, b) => { const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
+    const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+  const D = P.map((a) => P.map((b) => km(a, b)));
+
+  function brandsOf(m) { return mol.m[m].brands.filter((b) => !b.gone).slice(0, 8); }
+  function fillBrands() {
+    const bs = brandsOf($("med").value);
+    $("brand").innerHTML = bs.map((b, i) => `<option value="${i}">${SS.esc(short(b.sponsor))}${b.short_now ? " (short now)" : ""}</option>`).join("");
+    const ok = bs.filter((b) => !b.short_now), big = Math.max(...(ok.length ? ok : bs).map((x) => x.products));
+    $("brand").value = String(Math.max(0, bs.findIndex((b) => (!ok.length || !b.short_now) && b.products === big)));
+  }
+
+  // ---- min-cost flow (successive shortest paths with Bellman-Ford; graph is small)
+  function minCostFlow(nNodes, edges, s, t) {
+    const g = Array.from({ length: nNodes }, () => []);
+    const E = [];
+    edges.forEach(([u, v, cap, cost]) => { g[u].push(E.length); E.push({ v, cap, cost, f: 0 }); g[v].push(E.length); E.push({ v: u, cap: 0, cost: -cost, f: 0 }); });
+    let total = 0;
+    for (let iter = 0; iter < 2000; iter++) {
+      const dist = new Array(nNodes).fill(Infinity), prev = new Array(nNodes).fill(-1); dist[s] = 0;
+      for (let k = 0; k < nNodes; k++) { let ch = false; for (let u = 0; u < nNodes; u++) if (dist[u] < Infinity) for (const ei of g[u]) { const e = E[ei]; if (e.cap - e.f > 0 && dist[u] + e.cost < dist[e.v] - 1e-9) { dist[e.v] = dist[u] + e.cost; prev[e.v] = ei; ch = true; } } if (!ch) break; }
+      if (dist[t] === Infinity || dist[t] >= 0) break; // no more profitable moves
+      let push = Infinity, v = t; while (v !== s) { const e = E[prev[v]]; push = Math.min(push, e.cap - e.f); v = E[prev[v] ^ 1].v; }
+      v = t; while (v !== s) { E[prev[v]].f += push; E[prev[v] ^ 1].f -= push; v = E[prev[v] ^ 1].v; }
+      total += push;
+    }
+    return { E, total };
+  }
+
+  let last = null;
+  function compute() {
+    const m = $("med").value, bs = brandsOf(m), bi = +$("brand").value, W = +$("w").value, lim = +$("km").value, fair = +$("fair").value;
+    $("wV").textContent = W + " weeks"; $("kmV").textContent = lim ? lim + " km" : "no couriers"; $("fV").textContent = ["Off", "Medium", "High"][fair];
+    const rand = SS.rng(seed * 1000 + m.length * 31 + bi);
+    const share = bs[bi].products / bs.reduce((a, b) => a + b.products, 0);
+    const maxAdults = Math.max(...ph.councils.map((c) => c.adults));
+    const nodes = P.map((p, i) => {
+      const c = ph.councils.find((x) => x.name === p.lga);
+      const patients = Math.round((14 + 46 * (c.adults / maxAdults)) * (0.6 + 0.8 * rand()));
+      const s = Math.min(0.9, Math.max(0.05, share * (0.5 + rand())));
+      const need = Math.round(patients * s * W);            // switched patients x weeks
+      const spare = Math.round(patients * s * W * (0.15 + 1.75 * rand() ** 1.3)); // other-brand buffer, in patient-weeks
+      const w = 1 + fair * Math.max(0, (1000 - p.irsd) / 100);
+      return { i, p, patients, need, spare, deficit: Math.max(0, need - spare), surplus: Math.max(0, spare - need), w };
+    });
+    const before = nodes.reduce((a, n) => a + n.deficit, 0);
+    // flow network: 0=source, 1..N donors, N+1..2N receivers, 2N+1 sink
+    const N = nodes.length, S = 0, T = 2 * N + 1, edges = [];
+    nodes.forEach((n, k) => { if (n.surplus > 0) edges.push([S, 1 + k, n.surplus, 0]); if (n.deficit > 0) edges.push([N + 1 + k, T, n.deficit, 0]); });
+    nodes.forEach((a, i) => { if (a.surplus <= 0) return; nodes.forEach((b, j) => { if (i === j || b.deficit <= 0 || D[i][j] > lim) return; edges.push([1 + i, N + 1 + j, 1e9, 0.02 * D[i][j] - b.w]); }); });
+    const { E } = minCostFlow(2 * N + 2, edges, S, T);
+    const moves = [];
+    let ei = 0; // E holds each edge followed by its reverse, in the same order as edges
+    edges.forEach(([u, v, cap, cost]) => { const e = E[ei]; ei += 2; if (u >= 1 && u <= N && v > N && v <= 2 * N && e.f > 0) moves.push({ from: u - 1, to: v - N - 1, q: e.f, d: D[u - 1][v - N - 1] }); });
+    const got = new Array(N).fill(0), sent = new Array(N).fill(0); moves.forEach((mv) => { got[mv.to] += mv.q; sent[mv.from] += mv.q; });
+    nodes.forEach((n, k) => { n.after = Math.max(0, n.deficit - got[k]); n.sent = sent[k]; n.got = got[k]; });
+    const after = nodes.reduce((a, n) => a + n.after, 0);
+    const dis = nodes.filter((n) => n.p.irsd < 1000);
+    const avoided = before - after, avoidedDis = dis.reduce((a, n) => a + (n.deficit - n.after), 0);
+    $("o1").textContent = SS.n(before); $("o2").textContent = SS.n(after);
+    $("o3").textContent = before ? SS.pct(avoided / before) : "0%";
+    $("o4").textContent = SS.n(moves.length); $("o4b").textContent = moves.length ? `${SS.n(Math.round(moves.reduce((a, m) => a + m.d, 0)))} km of courier routes` : "";
+    $("oNote").textContent = before === 0 ? "With these stock levels no pharmacy runs out. Try a longer shortage or new stock levels." :
+      `${SS.n(avoided)} patient-weeks of missed doses avoided; ${avoided ? SS.pct(avoidedDis / avoided) : "0%"} of them in areas below the national SEIFA average. Total switched demand: ${SS.n(nodes.reduce((a, n) => a + n.need, 0))} patient-weeks across ${N} pharmacies.`;
+    moves.sort((a, b) => b.q - a.q);
+    $("tbl").innerHTML = `<thead><tr><th>From</th><th>To</th><th style="text-align:right">Patient-weeks</th><th style="text-align:right">Distance</th></tr></thead><tbody>` +
+      (moves.slice(0, 12).map((mv) => `<tr><td>${SS.esc(P[mv.from].name)}</td><td>${SS.esc(P[mv.to].name)}${P[mv.to].irsd < 1000 ? ' <span class="chip plain">disadvantaged area</span>' : ""}</td><td class="n">${SS.n(mv.q)}</td><td class="n">${mv.d.toFixed(1)} km</td></tr>`).join("") ||
+      `<tr><td colspan="4" class="muted">No transfers: ${lim ? "nothing to move within the distance limit." : "couriers are switched off."}</td></tr>`) + `</tbody>` + (moves.length > 12 ? `<tfoot><tr><td colspan="4" class="note">and ${moves.length - 12} smaller transfers</td></tr></tfoot>` : "");
+    // substitute advice
+    const rk = risk.items.find((d) => d.molecule === m);
+    const wts = bs.map((b) => b.track + 0.05), ws = wts.reduce((a, b) => a + b, 0), lam = -Math.log(1 - Math.min(0.995, rk.risk)) / 182;
+    const alt = bs.map((b, i) => ({ b, i, p: 1 - Math.exp(-(lam * wts[i] / ws) * L * 90) })).filter((x) => x.i !== bi).sort((a, b) => a.p - b.p);
+    $("subst").innerHTML = alt.map((x, k) => `<div class="sb"><span>${SS.esc(short(x.b.sponsor))}${k < 2 && !x.b.short_now ? ' <span class="chip ok">suggested</span>' : ""}${x.b.short_now ? ' <span class="chip bad">short now</span>' : ""}</span><div class="rbar"><span class="f" style="width:${(x.p * 100).toFixed(1)}%;background:${SS.riskColor(x.p)}"></span></div><span class="mono small">${SS.pct(x.p)}</span></div>`).join("");
+    last = { nodes, moves };
+    draw();
+  }
+
+  // ---- 3D map
+  const host = $("map"); let R = null;
+  function init() {
+    if (!window.THREE) return null;
+    let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
+    const T = THREE; renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = T.sRGBEncoding; renderer.domElement.className = "three"; host.prepend(renderer.domElement);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(34, 1, 0.1, 200);
+    scene.add(new T.HemisphereLight(0xe2e9ff, 0x111622, 0.85)); const k = new T.DirectionalLight(0xffffff, 0.9); k.position.set(-6, 12, 8); scene.add(k);
+    const world = new T.Group(); scene.add(world);
+    const lat0 = -33.83, lon0 = 150.92; // map centre; 1 scene unit = 6 km
+    const proj = (lat, lon) => new T.Vector3((lon - lon0) * 111 * Math.cos(lat0 * Math.PI / 180) / 6, 0, -(lat - lat0) * 111 / 6);
+    const plane = new T.Mesh(new T.PlaneGeometry(30, 22, 1, 1), new T.MeshBasicMaterial({ color: 0x141b27 }));
+    plane.rotation.x = -Math.PI / 2; world.add(plane);
+    const grid = new T.GridHelper(30, 30, 0x8892a6, 0x8892a6); grid.material.transparent = true; grid.material.opacity = 0.16; grid.position.y = 0.01; world.add(grid);
+    const size = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.set(-0.5, w < 520 ? 21 : 15.5, w < 520 ? 15 : 10.5); cam.lookAt(-0.5, 0, 0.6); cam.updateProjectionMatrix(); };
+    size(); new ResizeObserver(size).observe(host);
+    let drag = null, rot = 0;
+    host.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; drag = { x: e.clientX, r: rot }; host.setPointerCapture(e.pointerId); });
+    host.addEventListener("pointermove", (e) => { if (drag) rot = drag.r + (e.clientX - drag.x) * 0.006; });
+    host.addEventListener("pointerup", () => { drag = null; });
+    const r = { T, renderer, scene, cam, world, proj, plane, grid, cols: [], arcs: [], get rot() { return rot; } };
+    // council labels
+    ph.councils.forEach((c) => { const el = document.createElement("span"); el.className = "mlbl"; el.textContent = c.name; $("mlabels").appendChild(el); c._el = el; c._v = proj(c.lat, c.lon); });
+    const recolor = () => { const dark = SS.isDark(); plane.material.color.setHex(dark ? 0x121925 : 0xe6ebf3).convertSRGBToLinear(); };
+    recolor(); SS.onTheme.push(recolor);
+    const v = new T.Vector3();
+    const tick = () => {
+      world.rotation.y = rot;
+      const w = host.clientWidth, h = host.clientHeight;
+      ph.councils.forEach((c) => { v.copy(c._v).applyMatrix4(world.matrixWorld).project(cam); c._el.style.left = ((v.x + 1) / 2) * w + "px"; c._el.style.top = ((1 - v.y) / 2) * h + "px"; });
+      r.arcs.forEach((a) => { if (a.userData.curve && !SS.reduced) { a.userData.u = (a.userData.u + 0.006) % 1; a.userData.dot.position.copy(a.userData.curve.getPoint(a.userData.u)); } });
+      renderer.render(scene, cam); requestAnimationFrame(tick);
+    };
+    tick();
+    return r;
+  }
+  function draw() {
+    if (!R) R = init(); if (!R || !last) return;
+    const { T, world, proj } = R;
+    R.cols.forEach((c) => world.remove(c)); R.arcs.forEach((a) => world.remove(a)); R.cols = []; R.arcs = [];
+    const maxSpare = Math.max(1, ...last.nodes.map((n) => n.spare));
+    last.nodes.forEach((n) => {
+      const miss = view === "after" ? n.after : n.deficit;
+      const hgt = 0.2 + 2.6 * Math.sqrt(n.spare / maxSpare);
+      const color = miss > 0 ? 0xff6b5e : view === "after" && n.sent > 0 ? 0x9db1ff : 0x46c39b;
+      const m = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, hgt, 18), new T.MeshStandardMaterial({ color, roughness: 0.35, emissive: miss > 0 ? 0x3a0d09 : 0x000000 }));
+      const p = proj(n.p.lat, n.p.lon); m.position.set(p.x, hgt / 2, p.z); world.add(m); R.cols.push(m);
+      if (miss > 0) { const ring = new T.Mesh(new T.RingGeometry(0.3, 0.3 + Math.min(0.45, 0.08 + miss / 400), 32), new T.MeshBasicMaterial({ color: 0xff6b5e, transparent: true, opacity: 0.35, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.03, p.z); world.add(ring); R.cols.push(ring); }
+    });
+    if (view === "after") last.moves.forEach((mv) => {
+      const a = proj(P[mv.from].lat, P[mv.from].lon), b = proj(P[mv.to].lat, P[mv.to].lon);
+      const mid = a.clone().add(b).multiplyScalar(0.5); mid.y = 1.2 + mv.d * 0.08;
+      const curve = new T.QuadraticBezierCurve3(new T.Vector3(a.x, 0.4, a.z), mid, new T.Vector3(b.x, 0.4, b.z));
+      const tube = new T.Mesh(new T.TubeGeometry(curve, 40, 0.045, 8, false), new T.MeshBasicMaterial({ color: 0x9db1ff, transparent: true, opacity: 0.85 }));
+      const dot = new T.Mesh(new T.SphereGeometry(0.11, 14, 10), new T.MeshBasicMaterial({ color: 0xffffff }));
+      tube.userData = { curve, dot, u: Math.random() }; dot.position.copy(curve.getPoint(tube.userData.u));
+      world.add(tube); world.add(dot); R.arcs.push(tube); R.cols.push(dot);
+    });
+  }
+  const setView = (v) => { view = v; $("vBefore").setAttribute("aria-pressed", v === "before"); $("vAfter").setAttribute("aria-pressed", v === "after"); draw(); };
+  $("vBefore").addEventListener("click", () => setView("before")); $("vAfter").addEventListener("click", () => setView("after"));
+  $("med").addEventListener("change", () => { fillBrands(); compute(); });
+  ["brand", "w", "km", "fair"].forEach((id) => $(id).addEventListener("input", compute));
+  $("shuffle").addEventListener("click", () => { seed += 1; compute(); });
+  fillBrands(); compute();
+})().catch((e) => { console.error(e); document.getElementById("oNote").textContent = "Could not load the data. Refresh the page to try again."; });
+</script>

@@ -1,0 +1,133 @@
+<!--TITLE:ShortageShield-->
+<!--PAGE:index.html-->
+<!--DESC:Predicting Australian medicine shortages, and the ones they cause, from TGA shortage reports.-->
+<!--THREE-->
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 40px 56px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-3d { position: relative; aspect-ratio: 5 / 4; max-width: 100%; border-radius: 22px; background:
+      radial-gradient(70% 60% at 50% 45%, var(--accent-soft), transparent 70%), var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+  .hero-3d .cap { position: absolute; left: 16px; right: 16px; bottom: 14px; font-family: var(--mono); font-size: .78rem; color: var(--fg-2); }
+  .hero-3d.no3d { display: grid; place-items: center; }
+  .hero-3d.no3d::after { content: "3D view needs WebGL"; color: var(--fg-3); font-size: .85rem; }
+  .ask { display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
+  .ask:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .ask .q { font-family: var(--display); font-size: 1.35rem; font-weight: 650; line-height: 1.15; }
+  .ask .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: .9rem; }
+  .finding { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; align-items: center; }
+  .big { font-family: var(--display); font-weight: 750; font-size: clamp(4.5rem, 11vw, 8rem); line-height: .9; letter-spacing: -.04em; color: var(--accent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bars { display: flex; flex-direction: column; gap: 14px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 12px; align-items: center; font-size: .9rem; }
+  .bar-track { height: 14px; background: var(--panel-2); border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .bar-track span { display: block; height: 100%; border-radius: 8px; }
+  @media (max-width: 860px) { .hero, .finding { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 110px 1fr 56px; } }
+</style>
+
+<section class="wrap hero">
+  <div class="stack" style="gap:22px">
+    <span class="eyebrow">Australian medicine shortages · TGA data to <span data-k="export_date">15 October 2026</span></span>
+    <h1>Shortages don’t happen <em>one at a time.</em></h1>
+    <p class="lede">ShortageShield reads every medicine shortage reported to the Therapeutic Goods Administration since 2019. It predicts which medicines are likely to run short next, measures how one shortage pulls the next one down, and plans where limited stock should go.</p>
+    <div class="row">
+      <a class="btn primary" href="radar.html">See what’s at risk</a>
+      <a class="btn" href="domino.html">Watch a domino run</a>
+    </div>
+  </div>
+  <div class="hero-3d" id="hero3d" aria-label="A 3D blister pack. Each row is one medicine and each pocket a brand. A pill leaves its pocket, then other brands of the same medicine follow.">
+    <p class="cap" id="heroCaption">Each row is one medicine. Each pocket is a brand.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap grid g4">
+    <div class="panel kpi"><span class="v" data-k="reports_since_2019">7,512</span><span class="l">shortage reports since 2019</span></div>
+    <div class="panel kpi"><span class="v" data-k="medicines_affected_since_2019">863</span><span class="l">different medicines affected</span></div>
+    <div class="panel kpi"><span class="v" data-k="current">434</span><span class="l">products short today, <b data-k="current_critical">43</b> rated critical</span></div>
+    <div class="panel kpi"><span class="v"><span data-k="median_days">57</span> days</span><span class="l">typical length of a shortage (median)</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap stack" style="gap:28px">
+    <div class="stack" style="gap:10px">
+      <span class="eyebrow">Three questions, three tools</span>
+      <h2>From “it’s out of stock” to “we saw it coming”</h2>
+    </div>
+    <div class="grid g3">
+      <a class="panel ask" href="radar.html"><span class="eyebrow">Risk Radar</span><span class="q">Which medicines will run short next?</span><p class="muted">A risk score for <b data-k2="nrisk">891</b> medicines, with a range and the reasons behind each score.</p><span class="go">Open the radar →</span></a>
+      <a class="panel ask" href="domino.html"><span class="eyebrow">Domino Lab</span><span class="q">If one brand runs out, who falls next?</span><p class="muted">Pick a medicine, knock over one brand and watch the knock-on risk spread to the others in 3D.</p><span class="go">Open the lab →</span></a>
+      <a class="panel ask" href="planner.html"><span class="eyebrow">Response Planner</span><span class="q">Where should the remaining stock go?</span><p class="muted">An optimiser moves stock between Western Sydney pharmacies so the fewest patients miss doses.</p><span class="go">Open the planner →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap finding">
+    <div class="stack" style="gap:14px">
+      <span class="eyebrow">The domino effect, measured</span>
+      <div class="big" data-k3="lift">1.6×</div>
+      <h2 style="font-size:clamp(1.3rem,2.2vw,1.7rem)">After one brand of a medicine runs short, another brand of the same medicine is about <span data-k3="liftw">1.6 times</span> as likely to run short within 90 days.</h2>
+      <p class="muted small">90% interval <span class="mono" data-k3="ci">1.48–1.69×</span>, from <span data-k3="trig">6,325</span> shortage starts at medicines with two or more suppliers.</p>
+    </div>
+    <div class="panel stack" style="gap:20px">
+      <div class="bars" id="liftBars"></div>
+      <p class="callout small">The TGA records the supplier’s own reason. In <b data-k3="casrec">261</b> reports the reason was <i>“unexpected increase in demand due to other sponsors unable to supply”</i>. That is the domino, in the suppliers’ own words.</p>
+      <p class="note">Across <i>different</i> medicines in the same group (for example, two statins) the effect was much weaker (<span data-k3="grp">1.07×</span>), so ShortageShield focuses on brands of the same medicine.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap grid g2" style="align-items:start">
+    <div class="stack">
+      <span class="eyebrow">Tested on shortages it had never seen</span>
+      <h2>Trained on reports up to 2023. Tested on 2024–2026.</h2>
+      <p class="muted">For each quarter from January 2024, the model ranked every medicine that had been short before. Then we checked which ones actually ran short in the next six months, and compared it with the rule of thumb “if it was short this year, it’ll be short again”.</p>
+      <div class="pair">
+        <div class="panel kpi"><span class="v" data-k4="auc_model">0.78</span><span class="l">model ranking score (AUC)</span></div>
+        <div class="panel kpi"><span class="v" style="color:var(--fg-2)" data-k4="auc_rule">0.76</span><span class="l">rule of thumb</span></div>
+      </div>
+      <p class="small muted">It beat the rule in <b data-k4="wins">10 of 10</b> test quarters. <a href="evidence.html">See the full evidence</a>.</p>
+    </div>
+    <div class="panel stack">
+      <h3>Shortage reports started each year</h3>
+      <div id="yearChart"></div>
+      <p class="note">Products with a new supply impact reported to the TGA. Reporting became mandatory in January 2019.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+Promise.all([SS.load("stats"), SS.load("domino"), SS.load("metrics"), SS.load("risk")]).then(([st, dm, mt, rk]) => {
+  SS.bind(st);
+  const sm = dm.same_molecule;
+  const set = (attr, map) => document.querySelectorAll("[" + attr + "]").forEach((e) => { const v = map[e.getAttribute(attr)]; if (v != null) e.textContent = v; });
+  set("data-k2", { nrisk: SS.n(rk.items.length) });
+  set("data-k3", { lift: sm.lift.toFixed(1) + "×", liftw: sm.lift.toFixed(1) + " times", ci: sm.lift_90ci[0].toFixed(2) + "–" + sm.lift_90ci[1].toFixed(2) + "×",
+    trig: SS.n(sm.triggers), casrec: SS.n(dm.cascade_reason_records), grp: dm.same_group.lift.toFixed(2) + "×" });
+  const wins = mt.per_quarter.filter((q) => q.auc_model > q.auc_rule).length;
+  set("data-k4", { auc_model: mt.auc_model.toFixed(2), auc_rule: mt.auc_rule.toFixed(2), wins: wins + " of " + mt.per_quarter.length });
+  const bars = document.getElementById("liftBars");
+  const rows = [["Right after a brand ran short", sm.after_shortage, "var(--bad)"], ["Any 90-day window", sm.any_month, "var(--fg-3)"]];
+  bars.innerHTML = '<p class="small muted">Chance another brand of the same medicine starts a shortage within 90 days</p>' + rows.map(([l, v, c]) =>
+    `<div class="bar-row"><span>${l}</span><div class="bar-track"><span style="width:${(v * 100).toFixed(1)}%;background:${c}"></span></div><span class="mono">${SS.pct(v, 1)}</span></div>`).join("");
+  // yearly bars
+  const host = document.getElementById("yearChart");
+  const ys = Object.entries(st.per_year);
+  const w = 560, h = 230, m = { l: 40, r: 8, t: 10, b: 28 };
+  const s = SS.svg(w, h); s.setAttribute("aria-label", "Shortage reports per year, 2019 to 2025");
+  const max = 1200, bw = (w - m.l - m.r) / ys.length;
+  [0, 400, 800, 1200].forEach((v) => { const y = h - m.b - (v / max) * (h - m.t - m.b); SS.el("line", { x1: m.l, x2: w - m.r, y1: y, y2: y, class: "gr" }, s); SS.text(s, m.l - 6, y + 4, SS.n(v), { "text-anchor": "end" }); });
+  ys.forEach(([yr, v], i) => {
+    const bh = (v / max) * (h - m.t - m.b), x = m.l + i * bw + bw * 0.18;
+    SS.el("rect", { x, y: h - m.b - bh, width: bw * 0.64, height: bh, rx: 4, style: "fill:var(--accent)", opacity: 0.85 }, s);
+    SS.text(s, x + bw * 0.32, h - m.b - bh - 6, SS.n(v), { "text-anchor": "middle" });
+    SS.text(s, x + bw * 0.32, h - 8, yr, { "text-anchor": "middle" });
+  });
+  host.appendChild(s);
+}).catch((e) => console.error(e));
+</script>
+<script>
+/*INCLUDE:hero.js*/
+</script>
