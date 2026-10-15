@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+data/events.pkl
+.DS_Store
